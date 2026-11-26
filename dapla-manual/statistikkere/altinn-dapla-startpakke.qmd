@@ -6,37 +6,37 @@ format: html
 ---
 
 ::: {.callout-warning}
-## Dette er ikke grundig testet
+## Dette er ikke 100% ferdig enda
 
-Vi tror og håper at dette opplegget skal fungere og være lett å ta i bruk for alle som har en Altinn3 undersøkelse på Dapla.
+Vi er rimelig sikre på at dette opplegget skal fungere og være lett å ta i bruk for alle som har en Altinn3 undersøkelse på Dapla.
 Det er testet på en del skjemaer og ser ut til å fungere, men vi ønsker gjerne tilbakemeldinger og forbedringsforslag, for vi kan fort ha oversett noe.
 
 Ta gjerne kontakt med Magnus Theodor Engh eller Didrik Boe-Tangen om du har noen spørsmål eller forslag!
-
-Denne meldingen fjernes når vi føler oss trygge på at opplegget er produksjonsklart.
 :::
 
 ## Hva er startpakken?
 
-Ledestjernen til denne malen er at det skal være en fornuftig standardkonfigurasjon av det man trenger for å jobbe med altinn3 på Dapla og skape et felles utgangspunkt. Dette utgangspunktet mener vi tilrettelegger for fremtidig optimalisering av arbeidsprosessen og øker mulighetene for å dele kode og erfaringer på tvers av undersøkelser. I tillegg til at det sparer deg for å lese masse teknisk dokumentasjon bare for å finne ut hvordan ting burde se ut.
+Ledestjernen til denne malen er at det skal være en fornuftig standardkonfigurasjon av det man trenger for å jobbe med altinn3 på Dapla og skape et felles utgangspunkt. Dette utgangspunktet mener vi tilrettelegger for fremtidig optimalisering av arbeidsprosessen og øker mulighetene for å dele kode og erfaringer på tvers av undersøkelser. I tillegg til at det sparer deg for å lese masse teknisk dokumentasjon bare for å finne ut hvordan ting burde se ut og lande på omtrent det samme som alle andre uansett.
 
 Altinn3 på Dapla startpakke er et konsept som syr sammen eksisterende funksjonaliteter på en måte som gjør det lett å hente inn et ferdig oppsett for å jobbe med Altinn3-undersøkelser på Dapla i et eksisterende ssb-project repo. 
 
 Det startpakken tilbyr er et ferdig montert utgangspunkt så mengden systemer du må forholde deg til som statistikkansvarlig holdes til et minimum og hvor mest mulig er valgfritt og mulig å tilpasse.
 
-Over tid regner vi med at verktøykassen utvides, og siden vi har en mal så vil det være mulig å legge til mer av disse fremtidige verktøyene i malen.
+Over tid regner vi med at verktøykassen utvides, og siden vi har en mal som kan oppdateres sentralt så vil det være mulig å legge til mer av disse fremtidige verktøyene i malen.
 
-Planen er at du enkelt kan legge til nye verktøy i ditt repository med en kommando, fremfor å måtte lese gjennom dokumentasjon og finne veien selv.
+Ideen er at du enkelt kan legge til nye verktøy i ditt repository med en kommando, fremfor å måtte lese gjennom dokumentasjon og finne veien selv.
 
-Er du interessert i detaljer kan du se litt lenger ned i artikkelen.
+Er du interessert i detaljer kan du se litt lenger ned i veiledningen.
 
 ## Hvordan tar jeg i bruk startpakken?
 
 For å sette opp systemet må du gjøre endringer i ditt repository og sette opp litt i google cloud.
 
+**Det anbefales sterkt** å sette opp løpet både i prod og test miljøet på Dapla slik at du kan utvikle og kladde mot skjemaene som er sendt inn via testmiljøet til Altinn mens produksjon kan gå i prod teamet. Da har du en trygg plass å eksperimentere, lære og tilpasse uten at produksjonen berøres.
+
 ### I repositoriet ditt
 
-**Det første steget** er å åpne en terminal og kjøre kommandoen nedenfor.
+**Det første steget** er å åpne en terminal i repoet ditt og kjøre kommandoen nedenfor.
 
 ```{.bash filename="terminal"}
 cruft update --checkout=e88ecba --variables-to-update '{"altinn": true}'
@@ -52,7 +52,7 @@ Har du en utdatert versjon av ssb-project malen så blir det litt mer jobb siden
 Støtteteamene kan bistå med oppdatering til ny mal.
 :::
 
-Etter du har oppdatert malen burde det ha dukket opp noen endringer i settings.toml og mappen `src/altinn/` med noen filer.
+Etter du har oppdatert malen burde det ha dukket opp noen endringer i settings.toml og mappen `src/altinn/` med noen filer skal eksistere.
 
 **Steg to** er at du åpner filen `config/settings.toml` og setter form_number til ditt skjemanummer.
 
@@ -60,7 +60,7 @@ Etter du har oppdatert malen burde det ha dukket opp noen endringer i settings.t
 
 ### I Google cloud
 
-#### Flyten vi skal oppnå
+#### Dataflyten vi skal oppnå
 
 ![Dataflyt for Altinn3 startpakke](../images/altinn-dapla-startpakke/altinn3-startpakke-filstier.png)
 
@@ -93,7 +93,7 @@ Etter du har oppdatert malen burde det ha dukket opp noen endringer i settings.t
 
 5. XML- og JSON filer i produktbøtta. Standard utflatingskode i neste steg baserer seg på at man kjører den mot xml og json filer som de ble mottatt fra Altinn3.
 6. Utflatingskode bygd på ssb-altinn-form-tools. Koden og forklaringer om den kan du finne i ditt repo (antatt at du har gjort stegene der) og i [ssb-altinn-form-tools sin dokumentasjon](https://github.com/statisticsnorway/ssb-altinn-form-tools)
-7. Datalageret dataene ligger i under editeringsprosessen, standardvalget er [ParquEdit](https://manual.dapla.ssb.no/statistikkere/ssb-parquedit.html)
+7. Datalageret dataene ligger i under editeringsprosessen.
 8. Eksport kode som trekker ut dataene. Skal resultere i 3 filer:
     - Parquetfil med rådata før endringer ble gjort under editeringsprosessen. Lagres som inndata
     - Parquetfil med data slik de ser ut etter editeringsprosessen. Lagres som klargjorte-data
