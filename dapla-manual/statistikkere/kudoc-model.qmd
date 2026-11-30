@@ -111,21 +111,13 @@ T.o. Etter hvert vil flere frist-felter komme til, tilpasset de forskjellige reg
 
 ## 1B. Innsamling – Avtalegrunnlag
 
-### Avtale(r): Dokumenttype + URL
+### Vedtak / avtale(r): Dokumenttype
 
-Valgbare dokumenttyper: Leveranseavtale | Samarbeidsavtale | Annet \
-I et separat felt ved siden, oppgis lenke (url-adressen) til dokumentet.
+Valgbare dokumenttyper: Vedtak | Leveranseavtale | Samarbeidsavtale | Annet
 
-Flere avtaledokumenter kan føres opp, ved å legge til flere par med opplysninger Dokumenttype + URL, ett per dokument.
+### URL til vedtaket / avtalen
 
-### Er det beslutning om bruk av opplysningsplikt?
-
-Denne opplysningen blir hentet fra Statistikkregisteret (i en snart kommende versjon).
-
-### Vedtak: Dokumenttype + URL
-
-Valgbare dokumenttyper: Vedtak | Annet\
-I et separat felt ved siden, oppgis lenke (url-adressen) til dokumentet.
+Lenke (url-adresse) til dokumentet i forrige feltet.
 
 Flere vedtaksdokumenter kan føres opp, ved å legge til flere par med opplysninger Dokumenttype + URL, ett per dokument.
 
@@ -134,8 +126,8 @@ Flere vedtaksdokumenter kan føres opp, ved å legge til flere par med opplysnin
 
 ### Målpopulasjon
 
-Populasjon som man ønsker å beskrive vha. sitt statistiske produkt. Angis fom fritekst (eksempler:  ‘Personer bosatt i Norge mellom 18 og 74 år i 2024’,  
- ’Industribedrifter som var aktive i 2025’,  ‘Alle eiendommer i Norge i 2026’ )
+Populasjon som man ønsker å beskrive vha. sitt statistiske produkt. \
+Angis som fritekst (eksempler:  ‘Personer bosatt i Norge mellom 18 og 74 år i 2024’,  ’Industribedrifter som var aktive i 2025’,  ‘Alle eiendommer i Norge i 2026’)
 
 ### Enhetstyper for observasjonsenheter
 
@@ -171,7 +163,11 @@ Valgbare verdier: Enkelt tilfeldig | PPS
 
 [*Påkrevd for utkast*]{style="background-color:#ffd699;"}
 
-I nåværende versjon er det implementert tre valgmuligheter: **Spørreundersøkelse for personer** (vha. Blaise, web og/el. app) | **Skjema i Altinn** | **API**.
+I nåværende versjon er det implementert fem valgmuligheter: **Spørreundersøkelse for personer** (vha. Blaise, web og/el. app) | **Altinn** | **API** | **Filtransfer vha. SFTP** (dvs. for tiden: MOVEit) | **Webscraping** (enten maskinell eller manuelt)
+
+### Navn på innsamlingsinstrumentet
+
+Selvvalgt fritekst. Brukes til å lett skille mellom eventuelle flere instrumenter av samme type i oversikten i KuDoc; vil også benyttes senere i Respondentregisteret, som vil være integrert mot KuDoc.
 
 ### Leverandør av data for instrumentet
 
@@ -185,6 +181,10 @@ En enkeltverdi fra [Kodeliste for SSB-datakilder](https://dataportal.ssb.no/clas
 
 Hvor ofte hentes/mottas data vha. dette instrumentet. Verdier som kan velges er de samme som i feltet [Innkvitteringsfrekvens](#innkvitteringsfrekvens) for innsamling, og i tillegg: ... | Daglig | Kontinuerlig (dvs. strømming) | Etter behov ("ad hoc").
 
+### Gyldighetsperiode for instrumentet
+
+Gyldig-fra dato + Gyldig-til dato
+
 ### Ekstern kontaktperson (navn)
 
 Kontaktperson for innsamlingen med dette instrumentet hos leverandøren av data.
@@ -197,18 +197,33 @@ E-post adresse til kontaktpersonen hos leverandøren av data.
 
 Velges fra listen over team-medlemmer i Dapla-teamet som ble angitt på Innsamling-nivå (jf. [Mottakende Dapla-team](#Mottakende-Dapla-team)). For den valgte personen blir også e-post adresse vist, avlest fra Dapla Ctrl.
 
-### Produktkode evt. arbeidsordre
-
-Produktkode/arbeidsordre knyttet til innsamlingen (enten for innsamlingen som helhet, eller spesifikt for den innsamling-delen som utføres vha. det aktuelle instrumentet). Kan angis enten med 5 siffer dvs. kun prosjekt-/produktkode, eller med 7 siffer dvs. inkludert også sifre for fullstendig arbeidsordre.
-
 
 ## 3. Instrument-spesifikke opplysninger
 
 ### Altinn-instrument
 
+#### Skjema-ID
+
+Velges fra [Klass Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes) \
+Det velges på Nivå 1 av kodelisten, dvs. bare et 4-sifret nummer for skjemaet, uten undervaianter RA/RS/...  Hvilke varianter av skjema som er tilgjengelige for bruk for respondenter (tsv. Nivå 2 i kodelisten), blir avlest automatisk fra Klass.
+
+#### Forhåndsutfylles dette skjemaet?
+
 ### Blaise-instrument
 
 Instrumentet er kalt 'Blaise' for korthet, i både GUI'et og KuDoc-kildekoden ellers – men det er ment å brukes generelt for **Spørreundersøkelser for personer**, ikke nødvendigvis bare utført vha. Blaise men likeså via web eller vha. app.
+
+#### Produktkode evt. arbeidsordre
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Produktkode/arbeidsordre knyttet til innsamlingen (enten for innsamlingen som helhet, eller spesifikt for den innsamling-delen som utføres vha. det aktuelle instrumentet). Kan angis enten med 5 siffer dvs. kun prosjekt-/produktkode, eller med 7 siffer dvs. inkludert også sifre for fullstendig arbeidsordre.
+
+#### Undersøkelsestype
+
+Valgbare verdier: Panel | Tverrsnitt
+
+#### Intervjumodus
+
+Flervalgsliste med mulige verdier: CAPI | CATI | CAWI | PAPI | Web | App
 
 ### API-instrument
 
