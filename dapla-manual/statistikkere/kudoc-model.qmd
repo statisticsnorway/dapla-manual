@@ -1,6 +1,6 @@
 ---
 title: KuDoc datamodell
-date-modified: 11/26/2026
+date-modified: 12/01/2026
 lightbox: true
 ---
 
@@ -50,7 +50,7 @@ Hvis du blir tvungen til å dele en datainnsamling som du har ansvar for, i fler
 
 [*Påkrevd for utkast*]{style="background-color:#ffd699;"}
 
-Verdi i denne velges fra listen over tilgjengelige [Dapla-team](./hva-er-dapla-team.qmd) fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt). Valget blir styrende for hvilket team sin **kildebøtte** som data fra innsamlingen skal legges i.
+Verdi i denne velges fra listen over de eksisterende [Dapla-team](./hva-er-dapla-team.qmd) fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt). Valget blir styrende for hvilket team sin **kildebøtte** som data fra innsamlingen skal legges i.
 
 ### Grunngivende statistikkprodukt
 
@@ -119,7 +119,7 @@ Valgbare dokumenttyper: Vedtak | Leveranseavtale | Samarbeidsavtale | Annet
 
 Lenke (url-adresse) til dokumentet i forrige feltet.
 
-Flere vedtaksdokumenter kan føres opp, ved å legge til flere par med opplysninger Dokumenttype + URL, ett per dokument.
+Flere dokumenter kan føres opp, ved å legge til flere par med opplysninger Dokumenttype + URL, ett slikt par per dokument.
 
 
 ## 1C. Innsamling – Utvalgsplan
@@ -127,7 +127,7 @@ Flere vedtaksdokumenter kan føres opp, ved å legge til flere par med opplysnin
 ### Målpopulasjon
 
 Populasjon som man ønsker å beskrive vha. sitt statistiske produkt. \
-Angis som fritekst (eksempler:  ‘Personer bosatt i Norge mellom 18 og 74 år i 2024’,  ’Industribedrifter som var aktive i 2025’,  ‘Alle eiendommer i Norge i 2026’)
+Angis som fritekst (eksempler:  ‘Personer bosatt i Norge mellom 18 og 74 år i 2024’,  ‘Industribedrifter som var aktive i 2025’,  ‘Alle eiendommer i Norge i 2026’)
 
 ### Enhetstyper for observasjonsenheter
 
@@ -242,13 +242,51 @@ Kort beskrivelse av API-et som brukes for innsamlingen \
 URL (minst én - kan angis flere) til API-et el. API-er som brukes for innsamlingen \
 (eksempel: 'https://data.brreg.no/enhetsregisteret/api/enheter')
 
-#### OpenApi spec URL
+Det ovennevnte feltet (samt de to påfølgende: OpenAPI-spec URL og Kildebøtte, og ett til felt: Maskinporten klient-ID), finnes dobbelt: ett for prod-miljø og ett for test-miljø.\
+Det som er påkrevd ved publisering er at minst én skal bli utfylt: API-URL for prod-miljø eller API-URL for testmiljø.
+
+#### OpenAPI spec URL
 
 URL til open API spesifikasjon \
 (eksempel: 'https://data.brreg.no/enhetsregisteret/api/openapi.json')
 
-#### ...
+#### Kildebøtte
+
+... for hhv. test- og prod-miljø.
+
+#### Git-repo URL
+
+Adresse til Git-repo som inneholder kildekoden for API-integrasjonen.
+
+#### Autentiseringstype
+
+Valgbare verdier: Maskinporten | OAuth 2.0 | API-nøkkel | Brukernavn og passord| Ingen autentisering
+
+Hvis Maskinporten velges som autentiseringstype, får man da opp i tillegg felt for \AddToHookNext{env/Highlighting/begin}{\tiny}Maskinporten klient-ID.\AddToHookNext{env/Highlighting/end}
+
+#### Dataformat
+
+Valgbare verdier: JSON | XML | CSV | Parquet
+
+#### Datafangstløsning
+
+Hvis datafangsttjeneste Data-collector benyttes, kan denne informasjonen velges i dette feltet.
+
+#### Teams som eier datafangstløsningen
+
+Velges fra listen over Dapla-team i SSB, som blir hentet fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt).
+
 
 ### Filtransfer(SFTP)-instrument
 
+#### ...
+
 ### Webscraping-instrument
+
+#### Kilde-URL
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Liste over adresser til nettsider som data høstes fra.
+
+#### Git-repo URL
+
+Adresse til Git-repo som inneholder kildekoden for dataskraping-programmet.
