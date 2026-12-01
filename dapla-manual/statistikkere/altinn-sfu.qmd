@@ -1,6 +1,6 @@
 ---
 title: Hente data fra bakke
-date-modified: 06/29/2026
+date-modified: 12/01/2026
 lightbox: true
 ---
 
@@ -178,6 +178,46 @@ Eksempel:
 response = client.get_delreg_from_sfu(
     delreg_nr=49430224,
     enhets_type='FRTK',
+    max_results=200,
+    pagination_info=p_info
+)
+
+print(json.dumps(response, indent=4))
+```
+:::
+
+### Hente skjemadel fra SFU
+
+For å hente alle innslag fra `dsbbase.dlr_enhet_i_delreg_skjema`, bruk metoden `get_skjemadel_from_sfu` i `SuvClient`. Metoden vil returnere alle enheter med skjemadel i angitt delregister.
+
+```{.python filename="notebook"}
+client = SuvClient()
+
+response = client.get_skjemadel_from_sfu(
+    delreg_nr=49430224    
+)
+
+print(json.dumps(response, indent=4))
+```
+
+::: {.callout-tip collapse="true"}
+## Frivillige parametere
+
+Disse parameterne kan brukes for å filtrere resultatet ytterligere:
+
+| Parameter | Type | Beskrivelse |
+|------------|------|-------------|
+| `skjema_type` | str | Hent spesifikk skjematype |
+| `status` | str | Hent spesifikk status. Mulige verdier er `kvitterte`, `ubesvarte`, `alle` |
+| `max_results` | int | Maks antall resultater som returneres |
+| `pagination_info` | object | Pagineringsinformasjon |
+
+Eksempel:
+```python
+response = client.get_delreg_from_sfu(
+    delreg_nr=49430224,    
+    skjema_type = 'RA-0666A3',
+    status = 'ubesvarte'
     max_results=200,
     pagination_info=p_info
 )
