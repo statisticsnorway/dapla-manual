@@ -1,6 +1,6 @@
 ---
 title: Bygge skjemaprefill
-date-modified: 10/12/2026
+date-modified: 12/01/2026
 lightbox: true
 ---
 
@@ -125,15 +125,13 @@ Eksempel på output for hierarkisk struktur uten metadata:
 ## Lagre prefill data
 For å lagre prefill for en enhet bruker du metoden `save_prefill_for_enhet` i `SuvClient`. Metoden lagrer skjemaprefill for en spesifikk enhet i utvalget. Beskrivelse av hvordan du henter utvalg finner du på siden [Utvalg fra SFU](./altinn-sfu.html)
 
-Parameteren `undersokelsesnummer` er valgfri. Dersom den ikke oppgis, brukes standardverdien `None`.
-
 ```{.python filename="notebook"}
 client = SuvClient()
 
 output = client.save_prefill_for_enhet(
      ra_nummer = 'RA-0666A3',
      versjon = 1,
-     undersokelsesnummer='12345',  # valgfri
+     undersokelsesnummer='1080',
      periode_aar = 2024,
      periode_type = 'KVRT',
      periode_nr = 2,
@@ -157,7 +155,7 @@ print(output)
 | :----------------- | :-------------------------------------------------------------------------------------- |
 | RA-nummer | RA-nummer for skjemaet.  
 | versjon | Skjemaversjon.
-| undersokelsesnummer | Valgfri parameter. Må oppgis dersom samme RA-nummer og versjon finnes flere ganger i samme periode med ulike undersøkelsesnumre. Dette brukes for å identifisere riktig undersøkelse.
+| undersokelsesnummer | Brukes for å identifisere riktig undersøkelse.
 | periode_aar | Årstall for perioden.
 | periode_type | Periode type. Gyldige verdier er `AAR`, `MND`, `KVRT`, `UKE` 
 | periode_nr | Periode nummer
@@ -169,15 +167,13 @@ print(output)
 ## Validering av prefill data
 Validering av skjemaprefill sikrer at dataene oppfyller kravene til struktur og innhold. Dette gjøres automatisk i `save_prefill_for_enhet`. Feil i valideringen vil føre til at dataene ikke lagres, og det gis en feilmelding. Dersom du ønsker å sjekke om prefill er gyldig før lagring er dette mulig ved hjelp av metoden `validate_skjemadata`. 
 
-Parameteren `undersokelsesnummer` er valgfri. Dersom den ikke oppgis, brukes standardverdien `None`.
-
 ```{.python filename="notebook"}
 client = SuvClient()
 
 client.validate_skjemadata(      
         ra_nummer = 'RA-0678A3',
         versjon = 2,
-        undersokelsesnummer='12345',  # valgfri
+        undersokelsesnummer='223',
         skjemadata = {"antallAnsattePrefill": "10"}
 )   
 ```
@@ -191,7 +187,7 @@ Dersom skjemaet blir instansiert med ugyldige prefill data vil skjemaet feile ve
 :::
 
 ## Hente prefilldata
-For å hente ut prefill-data for en gitt periode bruker du metoden `get_prefill_info_for_skjema` i klienten. Pass på at du angir korrekt **RA-nummer**, **versjon** og **periode**.
+For å hente ut prefill-data for en gitt periode bruker du metoden `get_prefill_info_for_skjema` i klienten. Pass på at du angir korrekt **RA-nummer**, **versjon**, **undersøkelsesnummer** og **periode**.
 
 Parameteren `include_prefill` er valgfri. Standardverdien er `False`, noe som betyr at metoden kun returnerer en oversikt over hvilke enheter det finnes lagret prefill for.
 
@@ -203,6 +199,7 @@ client = SuvClient()
 prefill = client.get_prefill_info_for_skjema(
     ra_nummer="RA-0255A3",
     versjon=2,
+    undersokelsesnummer='545',
     periode_aar=2025,
     periode_type="AAR",
     periode_nr=1,
@@ -220,6 +217,7 @@ client = SuvClient()
 _delreg_nr = 300125
 _ra_nummer = 'RA-3001A3'
 _versjon = 2
+_undersokelsesnummer='970',
 _periode_aar = 2025
 _periode_type = 'AAR'
 _periode_nr = 1
@@ -227,6 +225,7 @@ _periode_nr = 1
 output = client.get_prefill_info_for_skjema(
     ra_nummer=_ra_nummer,
     versjon=_versjon,
+    undersokelsesnummer=_undersokelsesnummer,
     periode_aar=_periode_aar,
     periode_type=_periode_type,
     periode_nr=_periode_nr
