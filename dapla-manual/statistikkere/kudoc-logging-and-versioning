@@ -1,0 +1,29 @@
+---
+title: Aktivitetslogg og versjonering
+date-modified: 12/07/2026
+lightbox: true
+---
+
+For å sikre sporbarhet, datakvalitet og forutsigbarhet for systemene som leser metadata fra KuDoc, har løsningen innebygd støtte for versjonshåndtering og full aktivitetslogging.
+ 
+## Versjonering
+Når opplysninger om en innsamling først er publisert, låses disse for å sikre at operative konsumentsystemer (som Altinn, Blaise og interne API-er) alltid forholder seg til en entydig og stabil kilde.
+
+- **Låste publiserte versjoner**: En publisert innsamling kan ikke overskrives direkte. Dette forhindrer utilsiktede endringer i pågående datainnsamlingsløp.
+- **Opprette ny versjon**: Dersom det er behov for å oppdatere opplysninger på en allerede publisert innsamling, oppretter man et **nytt utkast** basert på den gjeldende versjonen.
+- **Livssyklus ved revisjon**: Det nye utkastet kan redigeres fritt (status *Utkast*) uten at det påvirker den publiserte versjonen som konsumentene benytter. Når endringene er klare og godkjente, publiseres den nye versjonen, og det opprettes et nytt versjonsnummer (f.eks. v.2).
+- **Historisk oversikt:** Alle tidligere publiserte versjoner forblir tilgjengelige i arkivet for historisk referanse og revisjon.
+ 
+## Aktivitetslogg (endringshistorikk)
+
+Aktivitetsloggen gir full oversikt over alle handlinger og endringer som er utført på en innsamling og dens tilhørende instrumenter.
+
+### Hva logges automatisk?
+
+- **Hvem**: Brukeren (SSB-identitet) som utførte handlingen.
+- **Når**: Nøyaktig tidsstempel for når endringen ble lagret.
+- **Hva**: Hvilke felter eller relasjoner som ble endret, inkludert opprinnelig verdi og ny verdi.
+- **Statusendringer**: Overganger mellom livssyklusstatuser (opprettet utkast, publisering, arkivering).
+
+### Hvor finner du loggen?
+I KuDoc GUI finner du en egen fane for **Aktivitetslogg** inne på den enkelte innsamlingen. Her kan team og interessenter enkelt følge fremdriften, se hvem som sist oppdaterte opplysningene, og spore tilbake hvorfor og når et bestemt valg ble gjort.
