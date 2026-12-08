@@ -84,13 +84,6 @@ Når endringene merges til `main`, vil filene automatisk bli lastet opp til Stat
 
 For detaljert informasjon om hvordan man skriver DAG-er, se [Airflows dokumentasjon om DAGs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html) og [Airflows dokumentasjon om tasks](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html).
 
-::: {.callout-warning}
-## Kode i eget statistikkrepo
-Det er mulig å referere til pythonkode i andre repoer enn i IaC-repoet. Vær oppmerksom på at denne metoden ikke respekterer avhengigheter, altså det som er i repoets `.lock`-fil.
-
-<TODO - eksempel-kode>
-:::
-
 #### Planlegg arbeidsflyten
 
 Teamet kan planlegge at en arbeidsflyt skal kjøre automatisk på et fast tidspunkt, eller sette den opp slik at den startes manuelt. Dette defineres i DAG-en.
@@ -162,14 +155,110 @@ Dette gjør det raskere og lettere å behandle søknaden.
 
 ### Python-versjoner
 
-Statomaten kjører med **Python 3.11** som standard. Hvis arbeidsflyten krever en annen Python-versjon, kan teamet overstyre dette ved å bruke et eget Python-image.
+Statomaten kjører med **Python 3.11** som standard. Hvis arbeidsflyten krever en annen Python-versjon, kan teamet overstyre dette ved å bygge et eget Python-image med valgfri python versjon sammen med alle python avhengighetene dere trenger. Dette kan gjøres på to forkjellige måter avhengig av hvor python koden ligger. 
 
-Hvordan imaget bygges og publiseres avhenger av hvor koden er plassert:
+Hvis du ønsker å ta i bruk kode som ligger i egne statistikk repo velg **alternativ en**. Hvis du ønsker å skrive egen kode for automatisering som skal ligge i IAC repoet ta i bruk **alternativ to**.
 
--   For kode som ligger i teamets IaC-repo.
--   For kode som ligger i et statistikkrepo.
+#### **Alternativ en: Statistikkode i et statistikkrepo**
 
-#### **Alternativ 1: Statistikkode i teamets IaC-repo**
+1. Opprett en fil som heter `Dockerfile` i roten av statistikkrepoet ditt.
+  Bruk eksempelet [her](https://github.com/statisticsnorway/dapla-composer-build-scripts/blob/main/example/Dockerfile) som utgangspunkt og tilpass det etter behov.
+
+    Hvis du endrer Python-versjonen (`requires-python`) i `pyproject.toml`, må du også oppdatere `ARG PYTHON_VERSION` i Dockerfilen slik at de samsvarer.
+
+2.  Opprett `.github/workflows/build-image.yaml` i repoet ditt. Workflowen kjøres fra **GitHub Actions** (fanen *Actions* i repoet, via `workflow_dispatch`), og den bygger
+og laster opp imaget til teamets Artifact Registry. Du må oppgi teamnavnet i `team_name`-inputen:
+```yaml
+name: Build and Push Image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: statisticsnorway/dapla-composer-build-scripts/.github/workflows/build-image.yaml@main
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      team_name: my-team
+      dockerfile: Dockerfile
+```
+- Bytt ut `my-team` med navnet på Dapla-teamet ditt
+- Sett `dockerfile` til stien til Dockerfilen, relativt til roten av repoet.
+
+| Input        | Påkrevd | Beskrivelse                                                  |
+|--------------|---------|--------------------------------------------------------------|
+| `team_name`  | ja      | Dapla-teamet som eier Artifact Registry-repoet.              |
+| `dockerfile` | ja      | Sti til Dockerfilen i repoet ditt, relativt til roten.       |
+
+Se eksempel på [utfylt workflow her](https://github.com/statisticsnorway/stat-play-obr/blob/main/.github/workflows/build-image.yaml).
+
+Repoet ditt skal nå se slik ut:
+
+   ```text
+   <statistikkrepo>/
+     .github/workflows/build-image.yaml  # workflowen fra steg 2
+     Dockerfile                          # Dockerfil fra steg 1 
+     pyproject.toml                      # påkrevd
+     uv.lock | poetry.lock               # én av dem er påkrevd
+     README.md                           # valgfri
+     src/                                # påkrevd, koden din
+     config/                             # valgfri
+   ```
+
+3. Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry hvor imaget blir lastet opp. Sjekk det i Dapla Ctrl:
+
+    1. Gå til [Dapla Ctrl](https://dapla-ctrl.intern.ssb.no/#).
+    2. Åpne teamet ditt.
+    3. Gå til menyen **Artifact Registry**.
+    4. Under *Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact
+       Registry* skal statistikkrepoet ditt stå oppført.
+Står ikke repoet i listen, vil bygget feile ved autentisering. Tilføy repoet til listen før du går
+videre.
+
+![Bilde av tilgangssiden til team play-obr på Dapla Ctrl](../images/ar-permission-statomaten.png){fig-alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl" #fig-ar-perms-play-obr}
+
+4. Finn image taggen:
+
+For å finne taggen til imaget som ble bygget kan du navigere til ditt team sitt artifact registry in Google Console. Deretter kan du trykke på imaget ditt og kopiere taggen:
+
+![Bilde av Artifact Registry til team play-obr i Google Console](../images/artifact-registry-statomaten.png){fig-alt="Bilde av Artifact Registry til team play-obr i Google Console" #fig-ar-play-obr}
+
+![Bilde av stat-play-obr imaget til team play-obr i Google Console](../images/artifact-registry-statomaten-2.png){fig-alt="Bilde av stat-play-obr imaget til team play-obr i Google Console" #fig-ar-image-play-obr}
+
+
+5. Bruk imaget i en DAG
+
+::: {.callout-warning}
+## Miljøvariabler i KubernetesPodOperator 
+Det er viktig å merke seg at images som kjøres i airflow miljøet ikke har tilgang til miljøvariabler som er satt i airflow. Derfor er det nødvendig å kopiere disse inn via `env_vars` argumentet til `KubernetesPodOperator` hvis du behøver de til biblioteker som f.eks. `dapla-toobelt-pseudo` eller `dapla-toobelt-whodat`.
+:::
+
+```{.python filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"}
+import datetime
+from airflow import models
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
+
+with models.DAG(
+    dag_id="example_custom_python_dag",
+    schedule=None,
+    start_date=datetime.datetime(2024, 1, 1),
+) as dag:
+    KubernetesPodOperator(
+        task_id="run",
+        namespace="composer-user-workloads",
+        image="europe-north1-docker.pkg.dev/artifact-registry-5n/<team>-docker/automation/airflow/<repository>:<YYYY-MM-DD_HH-MM-SS>",
+        cmds=["python"],
+        arguments=["-u", "-c", "import src.functions.your_module; main()"],
+        # Pods don't inherit the Composer env vars that dapla-toolbelt-pseudo needs to authenticate.
+        env_vars={k: os.environ.get(k, "") for k in ("DAPLA_REGION", "PSEUDO_SERVICE_URL", "WHODAT_SERVICE_URL")},
+        get_logs=True,
+        do_xcom_push=False,
+    )
+```
+
+#### **Alternativ to: Statistikkode i teamets IaC-repo**
 
 1. Opprett en `pyproject.toml` i teamets IaC-repo under mappen `automation/statomaten/<team-navn>-<miljø>/`, sammen med koden som skal kjøres.
 Filen forteller Statomaten hvilken Python-versjon (`requires-python`) og hvilke Python-pakker (`dependencies`) imaget skal bygges med, og `src`-mappen inneholder koden som legges inn i imaget.
@@ -237,146 +326,4 @@ with models.DAG(
 ```
 Erstatt `teamname` i `image="europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:<YYYY-MM-DD_HH-MM-SS>"` med ditt teams navn.
 
-#### **Alternativ 2: Statistikkode i et statistikkrepo**
 
-1. Opprett en fil som heter `Dockerfile` i roten av statistikkrepoet ditt.
-  Bruk eksempelet under som utgangspunkt og tilpass det etter behov:
-
-   ```dockerfile
-   # syntax=docker/dockerfile:1
-   # Example Dockerfile for a statistics repository.
-   # Copy it to the statistics repo and adapt it as needed. The central
-   # build-image.yaml workflow builds the image from this file.
-   #Note:
-   #Incase of change in pyproject.toml requires-python version change, update the python version in this dockerfile as well
-
-   ARG PYTHON_VERSION=3.14
-   ARG UV_VERSION=0.13.10
-
-   FROM ghcr.io/astral-sh/uv:${UV_VERSION} AS uv
-   FROM python:${PYTHON_VERSION}-slim
-
-   ENV PYTHONUNBUFFERED=1 \
-       UV_COMPILE_BYTECODE=1 \
-       UV_LINK_MODE=copy \
-       UV_PYTHON_DOWNLOADS=never \
-       UV_NO_CACHE=1 \
-       POETRY_NO_INTERACTION=1 \
-       POETRY_VIRTUALENVS_IN_PROJECT=1 \
-       POETRY_VIRTUALENVS_CREATE=1 \
-       POETRY_CACHE_DIR=/tmp/poetry_cache \
-       VIRTUAL_ENV=/app/.venv
-
-   ENV PATH="/app/.venv/bin:${PATH}"
-
-   WORKDIR /app
-
-   # UV binary
-   COPY --from=uv /uv /usr/local/bin/uv
-
-   # Dependency files
-   COPY pyproject.toml ./
-   COPY uv.lock* ./
-   COPY poetry.lock* ./
-   COPY README.md* ./
-
-   # Application code. The wildcard makes config/ optional.
-   COPY src ./src
-   COPY confi[g] ./config/
-
-   # Install dependencies
-   RUN if [ -f uv.lock ]; then \
-           uv sync --frozen --no-dev; \
-       elif [ -f poetry.lock ]; then \
-           pip install --no-cache-dir "poetry>=2.2" && \
-           poetry install --only main && \
-           rm -rf "${POETRY_CACHE_DIR}"; \
-       else \
-           echo "Repository must contain either uv.lock or poetry.lock" >&2; \
-           exit 1; \
-       fi
-
-   CMD ["python"]
-   ```
-
-   Repoet ditt skal da se slik ut:
-
-   ```text
-   <statistikkrepo>/
-     .github/workflows/build-image.yaml  # workflowen fra steg 2
-     Dockerfile                          # påkrevd
-     pyproject.toml                      # påkrevd
-     uv.lock | poetry.lock               # én av dem er påkrevd
-     README.md                           # valgfri
-     src/                                # påkrevd, koden din
-     config/                             # valgfri
-   ```
-   - **Python-versjon:** Hvis du endrer Python-versjonen (`requires-python`) i `pyproject.toml`, må du
-     også oppdatere `ARG PYTHON_VERSION` i Dockerfilen.
-
-2.  Opprett `.github/workflows/build-image.yaml` i repoet ditt. Workflowen kjøres fra **GitHub Actions** (fanen *Actions* i repoet, via `workflow_dispatch`), og den bygger
-og laster opp imaget til teamets Artifact Registry. Du må oppgi teamnavnet i `team_name`-inputen:
-```yaml
-name: Build and Push Image
-
-on:
-  workflow_dispatch:
-
-jobs:
-  build:
-    uses: statisticsnorway/dapla-composer-build-scripts/.github/workflows/build-image.yaml@main
-    permissions:
-      contents: read
-      id-token: write
-    with:
-      team_name: my-team
-      dockerfile: Dockerfile
-```
-- Bytt ut `my-team` med navnet på Dapla-teamet ditt og `<release-tag>` med en publisert tag.
-- Sett `dockerfile` til stien til Dockerfilen, relativt til roten av repoet.
-- Behold `permissions`-blokken. Bygget trenger `id-token: write` for å logge inn i Google Cloud.
-
-| Input        | Påkrevd | Beskrivelse                                                  |
-|--------------|---------|--------------------------------------------------------------|
-| `team_name`  | ja      | Dapla-teamet som eier Artifact Registry-repoet.              |
-| `dockerfile` | ja      | Sti til Dockerfilen i repoet ditt, relativt til roten.       |
-
-
-3. Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry. Sjekk det i
-Dapla Ctrl:
-
-    1. Gå til [Dapla Ctrl](https://dapla-ctrl.intern.ssb.no/#).
-    2. Åpne teamet ditt.
-    3. Gå til menyen **Artifact Registry**.
-    4. Under *Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact
-       Registry* skal statistikkrepoet ditt stå oppført.
-Står ikke repoet i listen, vil bygget feile ved autentisering. Få repoet koblet til teamet før du går
-videre.
-4. Imaget pushes til:
-
-```text
-europe-north1-docker.pkg.dev/artifact-registry-5n/<team>-docker/automation/airflow/<repository>:<YYYY-MM-DD_HH-MM-SS>
-```
-
-5. Bruk imaget i en DAG
-
-```{.python filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"}
-import datetime
-from airflow import models
-from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
-
-with models.DAG(
-    dag_id="example_custom_python_dag",
-    schedule=None,
-    start_date=datetime.datetime(2024, 1, 1),
-) as dag:
-    KubernetesPodOperator(
-        task_id="run",
-        namespace="composer-user-workloads",
-        image="europe-north1-docker.pkg.dev/artifact-registry-5n/<team>-docker/automation/airflow/<repository>:<YYYY-MM-DD_HH-MM-SS>",
-        cmds=["python"],
-        arguments=["-u", "-c", "import src.functions.your_module"],
-        get_logs=True,
-        do_xcom_push=False,
-    )
-```
