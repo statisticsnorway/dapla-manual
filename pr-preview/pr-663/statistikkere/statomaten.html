@@ -1058,20 +1058,6 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </ol>
 <p>Når endringene merges til <code>main</code>, vil filene automatisk bli lastet opp til Statomaten. Deretter kjører Statomaten arbeidsflytene etter planen som er angitt i koden, eller når noen starter dem manuelt.</p>
 <p>For detaljert informasjon om hvordan man skriver DAG-er, se <a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html">Airflows dokumentasjon om DAGs</a> og <a href="https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html">Airflows dokumentasjon om tasks</a>.</p>
-<div class="callout callout-style-default callout-warning callout-titled">
-<div class="callout-header d-flex align-content-center">
-<div class="callout-icon-container">
-<i class="callout-icon"></i>
-</div>
-<div class="callout-title-container flex-fill">
-<span class="screen-reader-only">Warning</span>Kode i eget statistikkrepo
-</div>
-</div>
-<div class="callout-body-container callout-body">
-<p>Det er mulig å referere til pythonkode i andre repoer enn i IaC-repoet. Vær oppmerksom på at denne metoden ikke respekterer avhengigheter, altså det som er i repoets <code>.lock</code>-fil.</p>
-<p>&lt;TODO - eksempel-kode&gt;</p>
-</div>
-</div>
 <section id="planlegg-arbeidsflyten" class="level4">
 <h4 class="anchored" data-anchor-id="planlegg-arbeidsflyten">Planlegg arbeidsflyten</h4>
 <p>Teamet kan planlegge at en arbeidsflyt skal kjøre automatisk på et fast tidspunkt, eller sette den opp slik at den startes manuelt. Dette defineres i DAG-en.</p>
@@ -1150,169 +1136,32 @@ Figur&nbsp;2: Lenken Airflow som åpner webserveren for Statomaten
 </section>
 <section id="python-versjoner" class="level3">
 <h3 class="anchored" data-anchor-id="python-versjoner">Python-versjoner</h3>
-<p>Statomaten kjører med <strong>Python 3.11</strong> som standard. Hvis arbeidsflyten krever en annen Python-versjon, kan teamet overstyre dette ved å bruke et eget Python-image.</p>
-<p>Hvordan imaget bygges og publiseres avhenger av hvor koden er plassert:</p>
-<ul>
-<li>For kode som ligger i teamets IaC-repo.</li>
-<li>For kode som ligger i et statistikkrepo.</li>
-</ul>
-<section id="alternativ-1-statistikkode-i-teamets-iac-repo" class="level4">
-<h4 class="anchored" data-anchor-id="alternativ-1-statistikkode-i-teamets-iac-repo"><strong>Alternativ 1: Statistikkode i teamets IaC-repo</strong></h4>
+<p>Statomaten kjører med <strong>Python 3.11</strong> som standard. Hvis arbeidsflyten krever en annen Python-versjon, kan teamet overstyre dette ved å bygge et eget Python-image med valgfri python versjon sammen med alle python avhengighetene dere trenger. Dette kan gjøres på to forkjellige måter avhengig av hvor python koden ligger.</p>
+<p>Hvis du ønsker å ta i bruk kode som ligger i egne statistikk repo velg <strong>alternativ en</strong>. Hvis du ønsker å skrive egen kode for automatisering som skal ligge i IAC repoet ta i bruk <strong>alternativ to</strong>.</p>
+<section id="alternativ-en-statistikkode-i-et-statistikkrepo" class="level4">
+<h4 class="anchored" data-anchor-id="alternativ-en-statistikkode-i-et-statistikkrepo"><strong>Alternativ en: Statistikkode i et statistikkrepo</strong></h4>
 <ol type="1">
-<li>Opprett en <code>pyproject.toml</code> i teamets IaC-repo under mappen <code>automation/statomaten/&lt;team-navn&gt;-&lt;miljø&gt;/</code>, sammen med koden som skal kjøres. Filen forteller Statomaten hvilken Python-versjon (<code>requires-python</code>) og hvilke Python-pakker (<code>dependencies</code>) imaget skal bygges med, og <code>src</code>-mappen inneholder koden som legges inn i imaget. Opprett <code>pyproject.toml</code> med ønsket Python-versjon før du lager resten av strukturen. Mappen kan for eksempel se slik ut:</li>
-</ol>
-<pre class="text"><code>teamname-&lt;miljø&gt;/
-├── pyproject.toml          # Avhengigheter, Python-versjon og bygg-konfigurasjon (imaget bygges fra denne)
-├── src/
-│   └── teamname-&lt;miljø&gt;/            # Python-pakken = koden som legges inn i imaget
-│       ├── __init__.py
-│       ├── main.py         # Inngangspunkt (f.eks. `python -m project.main`)
-│       └── ...             # Andre moduler (GCS-hjelpere, logikk)
-└── dags/
-    └── yourDag.py          # Airflow-DAG; KubernetesPodOperator kjører imaget</code></pre>
-<p>Et eksempel på <code>pyproject.toml</code>:</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>automation/statomaten/dapla-example-prod/pyproject.toml</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="automation/statomaten/dapla-example-prod/pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[project]</span></span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"statomaten-example"</span></span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="dt">version</span> <span class="op">=</span> <span class="st">"0.1.0"</span></span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="dt">requires-python</span> <span class="op">=</span> <span class="st">"&gt;=3.12"</span></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="dt">dependencies</span> <span class="op">=</span> <span class="op">[</span></span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pandas==2.0.0"</span><span class="op">,</span></span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"requests==2.31.0"</span><span class="op">,</span></span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Bytt <code>3.12</code> med ønsket Python-versjon, og legg til de Python-pakkene teamet trenger i <code>dependencies</code>-listen.</p>
-<ol start="2" type="1">
-<li>Opprett en PR Når teamet pusher <code>pyproject.toml</code> til <code>main</code>-branchen, startes en byggejobb automatisk. Denne jobben:</li>
-</ol>
-<ul>
-<li>Bygger et Docker-image basert på Python-versjonen og pakkene teamet har spesifisert</li>
-<li>Laster imaget opp til teamets Docker-register i Google Cloud (Artifact Registry)</li>
-<li>Gjør imaget tilgjengelig for arbeidsflyten</li>
-</ul>
-<p>Jobben tar vanligvis noen minutter.</p>
-<ol start="3" type="1">
-<li>Bruk imaget i arbeidsflyten</li>
-</ol>
-<p>Når imaget er klart, kan teamet bruke det i DAG-filen ved hjelp av <code>KubernetesPodOperator</code>. Her er et eksempel:</p>
-<div class="code-with-filename">
-<div class="code-with-filename-file">
-<pre><strong>automation/statomaten/dapla-example-prod/dags/example_dag.py</strong></pre>
-</div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> datetime</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow <span class="im">import</span> models</span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow.providers.cncf.kubernetes.operators.pod <span class="im">import</span> KubernetesPodOperator</span>
-<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> models.DAG(</span>
-<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    dag_id<span class="op">=</span><span class="st">"example_custom_python_dag"</span>,</span>
-<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    schedule<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    start_date<span class="op">=</span>datetime.datetime(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
-<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> dag:</span>
-<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    task <span class="op">=</span> KubernetesPodOperator(</span>
-<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        task_id<span class="op">=</span><span class="st">'run_python_script'</span>,</span>
-<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        namespace<span class="op">=</span><span class="st">"composer-user-workloads"</span>,</span>
-<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        image<span class="op">=</span><span class="st">"europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</span>,</span>
-<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        image_pull_policy<span class="op">=</span><span class="st">"Always"</span>,</span>
-<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Buildpacks images need the CNB launcher to set up PATH and dependencies.</span></span>
-<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        cmds<span class="op">=</span>[<span class="st">"/cnb/lifecycle/launcher"</span>],</span>
-<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        arguments<span class="op">=</span>[<span class="st">"python3"</span>, <span class="st">"-u"</span>, <span class="st">"/workspace/script.py"</span>],</span>
-<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
-</div>
-<p>Erstatt <code>teamname</code> i <code>image="europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</code> med ditt teams navn.</p>
-</section>
-<section id="alternativ-2-statistikkode-i-et-statistikkrepo" class="level4">
-<h4 class="anchored" data-anchor-id="alternativ-2-statistikkode-i-et-statistikkrepo"><strong>Alternativ 2: Statistikkode i et statistikkrepo</strong></h4>
-<ol type="1">
-<li><p>Opprett en fil som heter <code>Dockerfile</code> i roten av statistikkrepoet ditt. Bruk eksempelet under som utgangspunkt og tilpass det etter behov:</p>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb7"><pre class="sourceCode dockerfile code-with-copy"><code class="sourceCode dockerfile"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a><span class="co"># </span><span class="cv">syntax=docker/dockerfile:1</span></span>
-<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a><span class="co"># Example Dockerfile for a statistics repository.</span></span>
-<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a><span class="co"># Copy it to the statistics repo and adapt it as needed. The central</span></span>
-<span id="cb7-4"><a href="#cb7-4" aria-hidden="true" tabindex="-1"></a><span class="co"># build-image.yaml workflow builds the image from this file.</span></span>
-<span id="cb7-5"><a href="#cb7-5" aria-hidden="true" tabindex="-1"></a><span class="co">#Note:</span></span>
-<span id="cb7-6"><a href="#cb7-6" aria-hidden="true" tabindex="-1"></a><span class="co">#Incase of change in pyproject.toml requires-python version change, update the python version in this dockerfile as well</span></span>
-<span id="cb7-7"><a href="#cb7-7" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-8"><a href="#cb7-8" aria-hidden="true" tabindex="-1"></a><span class="kw">ARG</span> PYTHON_VERSION=3.14</span>
-<span id="cb7-9"><a href="#cb7-9" aria-hidden="true" tabindex="-1"></a><span class="kw">ARG</span> UV_VERSION=0.13.10</span>
-<span id="cb7-10"><a href="#cb7-10" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-11"><a href="#cb7-11" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> ghcr.io/astral-sh/uv:${UV_VERSION} <span class="kw">AS</span> uv</span>
-<span id="cb7-12"><a href="#cb7-12" aria-hidden="true" tabindex="-1"></a><span class="kw">FROM</span> python:${PYTHON_VERSION}-slim</span>
-<span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a><span class="kw">ENV</span> PYTHONUNBUFFERED=1 <span class="op">\</span></span>
-<span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a>    UV_COMPILE_BYTECODE=1 <span class="op">\</span></span>
-<span id="cb7-16"><a href="#cb7-16" aria-hidden="true" tabindex="-1"></a>    UV_LINK_MODE=copy <span class="op">\</span></span>
-<span id="cb7-17"><a href="#cb7-17" aria-hidden="true" tabindex="-1"></a>    UV_PYTHON_DOWNLOADS=never <span class="op">\</span></span>
-<span id="cb7-18"><a href="#cb7-18" aria-hidden="true" tabindex="-1"></a>    UV_NO_CACHE=1 <span class="op">\</span></span>
-<span id="cb7-19"><a href="#cb7-19" aria-hidden="true" tabindex="-1"></a>    POETRY_NO_INTERACTION=1 <span class="op">\</span></span>
-<span id="cb7-20"><a href="#cb7-20" aria-hidden="true" tabindex="-1"></a>    POETRY_VIRTUALENVS_IN_PROJECT=1 <span class="op">\</span></span>
-<span id="cb7-21"><a href="#cb7-21" aria-hidden="true" tabindex="-1"></a>    POETRY_VIRTUALENVS_CREATE=1 <span class="op">\</span></span>
-<span id="cb7-22"><a href="#cb7-22" aria-hidden="true" tabindex="-1"></a>    POETRY_CACHE_DIR=/tmp/poetry_cache <span class="op">\</span></span>
-<span id="cb7-23"><a href="#cb7-23" aria-hidden="true" tabindex="-1"></a>    VIRTUAL_ENV=/app/.venv</span>
-<span id="cb7-24"><a href="#cb7-24" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-25"><a href="#cb7-25" aria-hidden="true" tabindex="-1"></a><span class="kw">ENV</span> PATH=<span class="st">"/app/.venv/bin:${PATH}"</span></span>
-<span id="cb7-26"><a href="#cb7-26" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-27"><a href="#cb7-27" aria-hidden="true" tabindex="-1"></a><span class="kw">WORKDIR</span> /app</span>
-<span id="cb7-28"><a href="#cb7-28" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-29"><a href="#cb7-29" aria-hidden="true" tabindex="-1"></a><span class="co"># UV binary</span></span>
-<span id="cb7-30"><a href="#cb7-30" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> <span class="op">--from=uv</span> /uv /usr/local/bin/uv</span>
-<span id="cb7-31"><a href="#cb7-31" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-32"><a href="#cb7-32" aria-hidden="true" tabindex="-1"></a><span class="co"># Dependency files</span></span>
-<span id="cb7-33"><a href="#cb7-33" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> pyproject.toml ./</span>
-<span id="cb7-34"><a href="#cb7-34" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> uv.lock* ./</span>
-<span id="cb7-35"><a href="#cb7-35" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> poetry.lock* ./</span>
-<span id="cb7-36"><a href="#cb7-36" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> README.md* ./</span>
-<span id="cb7-37"><a href="#cb7-37" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-38"><a href="#cb7-38" aria-hidden="true" tabindex="-1"></a><span class="co"># Application code. The wildcard makes config/ optional.</span></span>
-<span id="cb7-39"><a href="#cb7-39" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> src ./src</span>
-<span id="cb7-40"><a href="#cb7-40" aria-hidden="true" tabindex="-1"></a><span class="kw">COPY</span> confi[g] ./config/</span>
-<span id="cb7-41"><a href="#cb7-41" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-42"><a href="#cb7-42" aria-hidden="true" tabindex="-1"></a><span class="co"># Install dependencies</span></span>
-<span id="cb7-43"><a href="#cb7-43" aria-hidden="true" tabindex="-1"></a><span class="kw">RUN</span> <span class="cf">if</span> <span class="bu">[</span> <span class="ot">-f</span> uv.lock <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span> <span class="dt">\</span></span>
-<span id="cb7-44"><a href="#cb7-44" aria-hidden="true" tabindex="-1"></a>        <span class="ex">uv</span> sync <span class="at">--frozen</span> <span class="at">--no-dev</span><span class="kw">;</span> <span class="dt">\</span></span>
-<span id="cb7-45"><a href="#cb7-45" aria-hidden="true" tabindex="-1"></a>    <span class="cf">elif</span> <span class="bu">[</span> <span class="ot">-f</span> poetry.lock <span class="bu">]</span><span class="kw">;</span> <span class="cf">then</span> <span class="dt">\</span></span>
-<span id="cb7-46"><a href="#cb7-46" aria-hidden="true" tabindex="-1"></a>        <span class="ex">pip</span> install <span class="at">--no-cache-dir</span> <span class="st">"poetry&gt;=2.2"</span> <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
-<span id="cb7-47"><a href="#cb7-47" aria-hidden="true" tabindex="-1"></a>        <span class="ex">poetry</span> install <span class="at">--only</span> main <span class="kw">&amp;&amp;</span> <span class="dt">\</span></span>
-<span id="cb7-48"><a href="#cb7-48" aria-hidden="true" tabindex="-1"></a>        <span class="fu">rm</span> <span class="at">-rf</span> <span class="st">"</span><span class="va">${POETRY_CACHE_DIR}</span><span class="st">"</span><span class="kw">;</span> <span class="dt">\</span></span>
-<span id="cb7-49"><a href="#cb7-49" aria-hidden="true" tabindex="-1"></a>    <span class="cf">else</span> <span class="dt">\</span></span>
-<span id="cb7-50"><a href="#cb7-50" aria-hidden="true" tabindex="-1"></a>        <span class="bu">echo</span> <span class="st">"Repository must contain either uv.lock or poetry.lock"</span> <span class="op">&gt;&amp;</span><span class="dv">2</span><span class="kw">;</span> <span class="dt">\</span></span>
-<span id="cb7-51"><a href="#cb7-51" aria-hidden="true" tabindex="-1"></a>        <span class="bu">exit</span> 1<span class="kw">;</span> <span class="dt">\</span></span>
-<span id="cb7-52"><a href="#cb7-52" aria-hidden="true" tabindex="-1"></a>    <span class="cf">fi</span></span>
-<span id="cb7-53"><a href="#cb7-53" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb7-54"><a href="#cb7-54" aria-hidden="true" tabindex="-1"></a><span class="kw">CMD</span> [<span class="st">"python"</span>]</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
-<p>Repoet ditt skal da se slik ut:</p>
-<pre class="text"><code>&lt;statistikkrepo&gt;/
-  .github/workflows/build-image.yaml  # workflowen fra steg 2
-  Dockerfile                          # påkrevd
-  pyproject.toml                      # påkrevd
-  uv.lock | poetry.lock               # én av dem er påkrevd
-  README.md                           # valgfri
-  src/                                # påkrevd, koden din
-  config/                             # valgfri</code></pre>
-<ul>
-<li><strong>Python-versjon:</strong> Hvis du endrer Python-versjonen (<code>requires-python</code>) i <code>pyproject.toml</code>, må du også oppdatere <code>ARG PYTHON_VERSION</code> i Dockerfilen.</li>
-</ul></li>
+<li><p>Opprett en fil som heter <code>Dockerfile</code> i roten av statistikkrepoet ditt. Bruk eksempelet <a href="https://github.com/statisticsnorway/dapla-composer-build-scripts/blob/main/example/Dockerfile">her</a> som utgangspunkt og tilpass det etter behov.</p>
+<p>Hvis du endrer Python-versjonen (<code>requires-python</code>) i <code>pyproject.toml</code>, må du også oppdatere <code>ARG PYTHON_VERSION</code> i Dockerfilen slik at de samsvarer.</p></li>
 <li><p>Opprett <code>.github/workflows/build-image.yaml</code> i repoet ditt. Workflowen kjøres fra <strong>GitHub Actions</strong> (fanen <em>Actions</em> i repoet, via <code>workflow_dispatch</code>), og den bygger og laster opp imaget til teamets Artifact Registry. Du må oppgi teamnavnet i <code>team_name</code>-inputen:</p></li>
 </ol>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Build and Push Image</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">workflow_dispatch</span><span class="kw">:</span></span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
-<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">build</span><span class="kw">:</span></span>
-<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> statisticsnorway/dapla-composer-build-scripts/.github/workflows/build-image.yaml@main</span></span>
-<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
-<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> read</span></span>
-<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">id-token</span><span class="kw">:</span><span class="at"> write</span></span>
-<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
-<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">team_name</span><span class="kw">:</span><span class="at"> my-team</span></span>
-<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">dockerfile</span><span class="kw">:</span><span class="at"> Dockerfile</span></span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb4"><pre class="sourceCode yaml code-with-copy"><code class="sourceCode yaml"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="fu">name</span><span class="kw">:</span><span class="at"> Build and Push Image</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="fu">on</span><span class="kw">:</span></span>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">workflow_dispatch</span><span class="kw">:</span></span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a><span class="fu">jobs</span><span class="kw">:</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a><span class="at">  </span><span class="fu">build</span><span class="kw">:</span></span>
+<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">uses</span><span class="kw">:</span><span class="at"> statisticsnorway/dapla-composer-build-scripts/.github/workflows/build-image.yaml@main</span></span>
+<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">permissions</span><span class="kw">:</span></span>
+<span id="cb4-10"><a href="#cb4-10" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">contents</span><span class="kw">:</span><span class="at"> read</span></span>
+<span id="cb4-11"><a href="#cb4-11" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">id-token</span><span class="kw">:</span><span class="at"> write</span></span>
+<span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a><span class="at">    </span><span class="fu">with</span><span class="kw">:</span></span>
+<span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">team_name</span><span class="kw">:</span><span class="at"> my-team</span></span>
+<span id="cb4-14"><a href="#cb4-14" aria-hidden="true" tabindex="-1"></a><span class="at">      </span><span class="fu">dockerfile</span><span class="kw">:</span><span class="at"> Dockerfile</span></span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
 <ul>
-<li>Bytt ut <code>my-team</code> med navnet på Dapla-teamet ditt og <code>&lt;release-tag&gt;</code> med en publisert tag.</li>
+<li>Bytt ut <code>my-team</code> med navnet på Dapla-teamet ditt</li>
 <li>Sett <code>dockerfile</code> til stien til Dockerfilen, relativt til roten av repoet.</li>
-<li>Behold <code>permissions</code>-blokken. Bygget trenger <code>id-token: write</code> for å logge inn i Google Cloud.</li>
 </ul>
 <table class="caption-top table">
 <colgroup>
@@ -1340,43 +1189,167 @@ Figur&nbsp;2: Lenken Airflow som åpner webserveren for Statomaten
 </tr>
 </tbody>
 </table>
+<p>Se eksempel på <a href="https://github.com/statisticsnorway/stat-play-obr/blob/main/.github/workflows/build-image.yaml">utfylt workflow her</a>.</p>
+<p>Repoet ditt skal nå se slik ut:</p>
+<pre class="text"><code>&lt;statistikkrepo&gt;/
+  .github/workflows/build-image.yaml  # workflowen fra steg 2
+  Dockerfile                          # Dockerfil fra steg 1 
+  pyproject.toml                      # påkrevd
+  uv.lock | poetry.lock               # én av dem er påkrevd
+  README.md                           # valgfri
+  src/                                # påkrevd, koden din
+  config/                             # valgfri</code></pre>
 <ol start="3" type="1">
-<li><p>Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry. Sjekk det i Dapla Ctrl:</p>
+<li><p>Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry hvor imaget blir lastet opp. Sjekk det i Dapla Ctrl:</p>
 <ol type="1">
 <li>Gå til <a href="https://dapla-ctrl.intern.ssb.no/#">Dapla Ctrl</a>.</li>
 <li>Åpne teamet ditt.</li>
 <li>Gå til menyen <strong>Artifact Registry</strong>.</li>
-<li>Under <em>Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact Registry</em> skal statistikkrepoet ditt stå oppført. Står ikke repoet i listen, vil bygget feile ved autentisering. Få repoet koblet til teamet før du går videre.</li>
+<li>Under <em>Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact Registry</em> skal statistikkrepoet ditt stå oppført. Står ikke repoet i listen, vil bygget feile ved autentisering. Tilføy repoet til listen før du går videre.</li>
 </ol></li>
-<li><p>Imaget pushes til:</p></li>
 </ol>
-<pre class="text"><code>europe-north1-docker.pkg.dev/artifact-registry-5n/&lt;team&gt;-docker/automation/airflow/&lt;repository&gt;:&lt;YYYY-MM-DD_HH-MM-SS&gt;</code></pre>
+<div id="fig-ar-perms-play-obr" class="quarto-float quarto-figure quarto-figure-center anchored" alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ar-perms-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../images/ar-permission-statomaten.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figur&nbsp;3: Bilde av tilgangssiden til team play-obr på Dapla Ctrl"><img src="../images/ar-permission-statomaten.png" class="img-fluid figure-img" alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ar-perms-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figur&nbsp;3: Bilde av tilgangssiden til team play-obr på Dapla Ctrl
+</figcaption>
+</figure>
+</div>
+<ol start="4" type="1">
+<li>Finn image taggen:</li>
+</ol>
+<p>For å finne taggen til imaget som ble bygget kan du navigere til ditt team sitt artifact registry in Google Console. Deretter kan du trykke på imaget ditt og kopiere taggen:</p>
+<div id="fig-ar-play-obr" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bilde av Artifact Registry til team play-obr i Google Console">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ar-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../images/artifact-registry-statomaten.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figur&nbsp;4: Bilde av Artifact Registry til team play-obr i Google Console"><img src="../images/artifact-registry-statomaten.png" class="img-fluid figure-img" alt="Bilde av Artifact Registry til team play-obr i Google Console"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ar-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figur&nbsp;4: Bilde av Artifact Registry til team play-obr i Google Console
+</figcaption>
+</figure>
+</div>
+<div id="fig-ar-image-play-obr" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bilde av stat-play-obr imaget til team play-obr i Google Console">
+<figure class="quarto-float quarto-float-fig figure">
+<div aria-describedby="fig-ar-image-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+<a href="../images/artifact-registry-statomaten-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figur&nbsp;5: Bilde av stat-play-obr imaget til team play-obr i Google Console"><img src="../images/artifact-registry-statomaten-2.png" class="img-fluid figure-img" alt="Bilde av stat-play-obr imaget til team play-obr i Google Console"></a>
+</div>
+<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ar-image-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
+Figur&nbsp;5: Bilde av stat-play-obr imaget til team play-obr i Google Console
+</figcaption>
+</figure>
+</div>
 <ol start="5" type="1">
 <li>Bruk imaget i en DAG</li>
 </ol>
+<div class="callout callout-style-default callout-warning callout-titled">
+<div class="callout-header d-flex align-content-center">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Warning</span>Miljøvariabler i KubernetesPodOperator
+</div>
+</div>
+<div class="callout-body-container callout-body">
+<p>Det er viktig å merke seg at images som kjøres i airflow miljøet ikke har tilgang til miljøvariabler som er satt i airflow. Derfor er det nødvendig å kopiere disse inn via <code>env_vars</code> argumentet til <code>KubernetesPodOperator</code> hvis du behøver de til biblioteker som f.eks. <code>dapla-toobelt-pseudo</code> eller <code>dapla-toobelt-whodat</code>.</p>
+</div>
+</div>
 <div class="code-with-filename">
 <div class="code-with-filename-file">
 <pre><strong>automation/statomaten/dapla-example-prod/dags/example_dag.py</strong></pre>
 </div>
-<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb11" data-filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> datetime</span>
-<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow <span class="im">import</span> models</span>
-<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow.providers.cncf.kubernetes.operators.pod <span class="im">import</span> KubernetesPodOperator</span>
-<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> models.DAG(</span>
-<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>    dag_id<span class="op">=</span><span class="st">"example_custom_python_dag"</span>,</span>
-<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    schedule<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    start_date<span class="op">=</span>datetime.datetime(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
-<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> dag:</span>
-<span id="cb11-10"><a href="#cb11-10" aria-hidden="true" tabindex="-1"></a>    KubernetesPodOperator(</span>
-<span id="cb11-11"><a href="#cb11-11" aria-hidden="true" tabindex="-1"></a>        task_id<span class="op">=</span><span class="st">"run"</span>,</span>
-<span id="cb11-12"><a href="#cb11-12" aria-hidden="true" tabindex="-1"></a>        namespace<span class="op">=</span><span class="st">"composer-user-workloads"</span>,</span>
-<span id="cb11-13"><a href="#cb11-13" aria-hidden="true" tabindex="-1"></a>        image<span class="op">=</span><span class="st">"europe-north1-docker.pkg.dev/artifact-registry-5n/&lt;team&gt;-docker/automation/airflow/&lt;repository&gt;:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</span>,</span>
-<span id="cb11-14"><a href="#cb11-14" aria-hidden="true" tabindex="-1"></a>        cmds<span class="op">=</span>[<span class="st">"python"</span>],</span>
-<span id="cb11-15"><a href="#cb11-15" aria-hidden="true" tabindex="-1"></a>        arguments<span class="op">=</span>[<span class="st">"-u"</span>, <span class="st">"-c"</span>, <span class="st">"import src.functions.your_module"</span>],</span>
-<span id="cb11-16"><a href="#cb11-16" aria-hidden="true" tabindex="-1"></a>        get_logs<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb11-17"><a href="#cb11-17" aria-hidden="true" tabindex="-1"></a>        do_xcom_push<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb11-18"><a href="#cb11-18" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb6" data-filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> datetime</span>
+<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow <span class="im">import</span> models</span>
+<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow.providers.cncf.kubernetes.operators.pod <span class="im">import</span> KubernetesPodOperator</span>
+<span id="cb6-4"><a href="#cb6-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb6-5"><a href="#cb6-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> models.DAG(</span>
+<span id="cb6-6"><a href="#cb6-6" aria-hidden="true" tabindex="-1"></a>    dag_id<span class="op">=</span><span class="st">"example_custom_python_dag"</span>,</span>
+<span id="cb6-7"><a href="#cb6-7" aria-hidden="true" tabindex="-1"></a>    schedule<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb6-8"><a href="#cb6-8" aria-hidden="true" tabindex="-1"></a>    start_date<span class="op">=</span>datetime.datetime(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb6-9"><a href="#cb6-9" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> dag:</span>
+<span id="cb6-10"><a href="#cb6-10" aria-hidden="true" tabindex="-1"></a>    KubernetesPodOperator(</span>
+<span id="cb6-11"><a href="#cb6-11" aria-hidden="true" tabindex="-1"></a>        task_id<span class="op">=</span><span class="st">"run"</span>,</span>
+<span id="cb6-12"><a href="#cb6-12" aria-hidden="true" tabindex="-1"></a>        namespace<span class="op">=</span><span class="st">"composer-user-workloads"</span>,</span>
+<span id="cb6-13"><a href="#cb6-13" aria-hidden="true" tabindex="-1"></a>        image<span class="op">=</span><span class="st">"europe-north1-docker.pkg.dev/artifact-registry-5n/&lt;team&gt;-docker/automation/airflow/&lt;repository&gt;:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</span>,</span>
+<span id="cb6-14"><a href="#cb6-14" aria-hidden="true" tabindex="-1"></a>        cmds<span class="op">=</span>[<span class="st">"python"</span>],</span>
+<span id="cb6-15"><a href="#cb6-15" aria-hidden="true" tabindex="-1"></a>        arguments<span class="op">=</span>[<span class="st">"-u"</span>, <span class="st">"-c"</span>, <span class="st">"import src.functions.your_module; main()"</span>],</span>
+<span id="cb6-16"><a href="#cb6-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Pods don't inherit the Composer env vars that dapla-toolbelt-pseudo needs to authenticate.</span></span>
+<span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>        env_vars<span class="op">=</span>{k: os.environ.get(k, <span class="st">""</span>) <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"DAPLA_REGION"</span>, <span class="st">"PSEUDO_SERVICE_URL"</span>, <span class="st">"WHODAT_SERVICE_URL"</span>)},</span>
+<span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>        get_logs<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a>        do_xcom_push<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb6-20"><a href="#cb6-20" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
+</section>
+<section id="alternativ-to-statistikkode-i-teamets-iac-repo" class="level4">
+<h4 class="anchored" data-anchor-id="alternativ-to-statistikkode-i-teamets-iac-repo"><strong>Alternativ to: Statistikkode i teamets IaC-repo</strong></h4>
+<ol type="1">
+<li>Opprett en <code>pyproject.toml</code> i teamets IaC-repo under mappen <code>automation/statomaten/&lt;team-navn&gt;-&lt;miljø&gt;/</code>, sammen med koden som skal kjøres. Filen forteller Statomaten hvilken Python-versjon (<code>requires-python</code>) og hvilke Python-pakker (<code>dependencies</code>) imaget skal bygges med, og <code>src</code>-mappen inneholder koden som legges inn i imaget. Opprett <code>pyproject.toml</code> med ønsket Python-versjon før du lager resten av strukturen. Mappen kan for eksempel se slik ut:</li>
+</ol>
+<pre class="text"><code>teamname-&lt;miljø&gt;/
+├── pyproject.toml          # Avhengigheter, Python-versjon og bygg-konfigurasjon (imaget bygges fra denne)
+├── src/
+│   └── teamname-&lt;miljø&gt;/            # Python-pakken = koden som legges inn i imaget
+│       ├── __init__.py
+│       ├── main.py         # Inngangspunkt (f.eks. `python -m project.main`)
+│       └── ...             # Andre moduler (GCS-hjelpere, logikk)
+└── dags/
+    └── yourDag.py          # Airflow-DAG; KubernetesPodOperator kjører imaget</code></pre>
+<p>Et eksempel på <code>pyproject.toml</code>:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>automation/statomaten/dapla-example-prod/pyproject.toml</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb8" data-filename="automation/statomaten/dapla-example-prod/pyproject.toml"><pre class="sourceCode toml code-with-copy"><code class="sourceCode toml"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="kw">[project]</span></span>
+<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="dt">name</span> <span class="op">=</span> <span class="st">"statomaten-example"</span></span>
+<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="dt">version</span> <span class="op">=</span> <span class="st">"0.1.0"</span></span>
+<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a><span class="dt">requires-python</span> <span class="op">=</span> <span class="st">"&gt;=3.12"</span></span>
+<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a><span class="dt">dependencies</span> <span class="op">=</span> <span class="op">[</span></span>
+<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="st">"pandas==2.0.0"</span><span class="op">,</span></span>
+<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="st">"requests==2.31.0"</span><span class="op">,</span></span>
+<span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a><span class="op">]</span></span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Bytt <code>3.12</code> med ønsket Python-versjon, og legg til de Python-pakkene teamet trenger i <code>dependencies</code>-listen.</p>
+<ol start="2" type="1">
+<li>Opprett en PR Når teamet pusher <code>pyproject.toml</code> til <code>main</code>-branchen, startes en byggejobb automatisk. Denne jobben:</li>
+</ol>
+<ul>
+<li>Bygger et Docker-image basert på Python-versjonen og pakkene teamet har spesifisert</li>
+<li>Laster imaget opp til teamets Docker-register i Google Cloud (Artifact Registry)</li>
+<li>Gjør imaget tilgjengelig for arbeidsflyten</li>
+</ul>
+<p>Jobben tar vanligvis noen minutter.</p>
+<ol start="3" type="1">
+<li>Bruk imaget i arbeidsflyten</li>
+</ol>
+<p>Når imaget er klart, kan teamet bruke det i DAG-filen ved hjelp av <code>KubernetesPodOperator</code>. Her er et eksempel:</p>
+<div class="code-with-filename">
+<div class="code-with-filename-file">
+<pre><strong>automation/statomaten/dapla-example-prod/dags/example_dag.py</strong></pre>
+</div>
+<div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb9" data-filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> datetime</span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow <span class="im">import</span> models</span>
+<span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow.providers.cncf.kubernetes.operators.pod <span class="im">import</span> KubernetesPodOperator</span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> models.DAG(</span>
+<span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    dag_id<span class="op">=</span><span class="st">"example_custom_python_dag"</span>,</span>
+<span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>    schedule<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb9-8"><a href="#cb9-8" aria-hidden="true" tabindex="-1"></a>    start_date<span class="op">=</span>datetime.datetime(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb9-9"><a href="#cb9-9" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> dag:</span>
+<span id="cb9-10"><a href="#cb9-10" aria-hidden="true" tabindex="-1"></a>    task <span class="op">=</span> KubernetesPodOperator(</span>
+<span id="cb9-11"><a href="#cb9-11" aria-hidden="true" tabindex="-1"></a>        task_id<span class="op">=</span><span class="st">'run_python_script'</span>,</span>
+<span id="cb9-12"><a href="#cb9-12" aria-hidden="true" tabindex="-1"></a>        namespace<span class="op">=</span><span class="st">"composer-user-workloads"</span>,</span>
+<span id="cb9-13"><a href="#cb9-13" aria-hidden="true" tabindex="-1"></a>        image<span class="op">=</span><span class="st">"europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</span>,</span>
+<span id="cb9-14"><a href="#cb9-14" aria-hidden="true" tabindex="-1"></a>        image_pull_policy<span class="op">=</span><span class="st">"Always"</span>,</span>
+<span id="cb9-15"><a href="#cb9-15" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Buildpacks images need the CNB launcher to set up PATH and dependencies.</span></span>
+<span id="cb9-16"><a href="#cb9-16" aria-hidden="true" tabindex="-1"></a>        cmds<span class="op">=</span>[<span class="st">"/cnb/lifecycle/launcher"</span>],</span>
+<span id="cb9-17"><a href="#cb9-17" aria-hidden="true" tabindex="-1"></a>        arguments<span class="op">=</span>[<span class="st">"python3"</span>, <span class="st">"-u"</span>, <span class="st">"/workspace/script.py"</span>],</span>
+<span id="cb9-18"><a href="#cb9-18" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
+</div>
+<p>Erstatt <code>teamname</code> i <code>image="europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</code> med ditt teams navn.</p>
 
 
 </section>
