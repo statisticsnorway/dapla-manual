@@ -1,0 +1,313 @@
+---
+title: Statomaten
+date-modified: 11/25/2026
+lightbox: true
+---
+
+::: {.callout-warning}
+## Under arbeid
+:::
+
+Statomaten er en tjeneste som lar Dapla-team automatisere hele eller deler av et statistikkløp. Teamet beskriver arbeidsflyt i en Python-fil som kalles en **DAG** (Directed Acyclic Graph). Disse filene legges i teamets IaC-repo hvor de vil automatisk bli lastet opp til Statomaten.
+
+Teknologien Statomaten baserer seg på heter Airflow. Se [Airflows dokumentasjon](https://airflow.apache.org/docs/apache-airflow/stable/index.html) for grundigere informasjon og om alt man kan gjøre i en DAG.
+
+## Hvem kan bruke Statomaten?
+
+Statomaten vil i første omgang kun være tilgjengelig for utvalgte team.
+
+## Forberedelser
+
+Før teamet tar i bruk Statomaten, bør teamet avklare:
+
+- hvilke oppgaver teamet vil automatisere, og hvilke data arbeidsflyten skal lese og skrive
+- om arbeidsflyten skal kjøre automatisk til gitte tidspunkter eller startes manuelt
+- hvordan teamet skal kontrollere at resultatet er riktig
+- hvem som skal vedlikeholde arbeidsflyten, følge med på kjøringene og håndtere feil
+
+## Sette opp tjenesten
+
+Før teamet kan bruke Statomaten, må tjenesten aktiveres som en *feature* i IaC-repoet.
+
+### Aktiver Statomaten
+
+For å aktivere statomaten ta kontakt med Team Statistikktjenester via Kundeservice så gjør vi dette for dere. Husk å spesifisere
+hvilket Dapla team dette gjelder.
+
+### Mappestruktur
+
+For å bruke Statomaten må det opprettes en bestemt mappestruktur i IaC-repoet til teamet. I den eksisterende mappen `/automation` oppretter man mappen `/statomaten/<team-navn>-<miljø>/dags`. F.eks. vil mappestrukturen for **prod**-miljøet se slik ut for team **dapla-example**:
+
+```{.yaml filename="github.com/statisticsnorway/dapla-example-iac"}
+dapla-example-iac
+├── automation/
+│   ├── source-data/
+│   └── statomaten/
+│       └── dapla-example-prod/
+│           └── dags
+│               ├── example_dag.py
+│               └── test/
+│                   └── example_dag_test.py
+│...
+```
+I mappen `statomaten/dapla-example-prod/dags` ligger DAG-filene. De tilhørende testene ligger i `statomaten/dapla-example-prod/dags/test`. 
+
+## Ta i bruk tjenesten
+
+### Lage DAGs
+
+En DAG består av oppgaver som skal utføres og reglene for når de skal kjøres. Oppgavene kan for eksempel hente data, kontrollere data, utføre behandling, eller varsle ved problemer. Hvis en oppgave er avhengig av en annen, starter den først når den forrige oppgaven er ferdig.
+
+DAG-filene lagres i teamets IaC-repo under `automation/statomaten/<team-navn>-<miljø>/dags/`:
+
+1. Opprett en branch i teamets IaC-repo, og gjør endringen der.
+2. Opprett en pull request, og få endringen godkjent av en data-admin.
+3. Kontroller at testene i PR-en ikke feilet.
+4. Merge endringen til `main`.
+
+Når endringene merges til `main`, vil filene automatisk bli lastet opp til Statomaten. Deretter kjører Statomaten arbeidsflytene etter planen som er angitt i koden, eller når noen starter dem manuelt.
+
+For detaljert informasjon om hvordan man skriver DAG-er, se [Airflows dokumentasjon om DAGs](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/dags.html) og [Airflows dokumentasjon om tasks](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/tasks.html).
+
+#### Planlegg arbeidsflyten
+
+Teamet kan planlegge at en arbeidsflyt skal kjøre automatisk på et fast tidspunkt, eller sette den opp slik at den startes manuelt. Dette defineres i DAG-en.
+
+En plan angir hvor ofte Statomaten skal starte arbeidsflyten, men garanterer ikke at den starter på sekundet. Tenk gjennom hvilken dataperiode hver kjøring skal behandle. For en daglig arbeidsflyt bør dataene for perioden vanligvis være klare før kjøringen starter.
+
+I DAG-koden kan teamet for eksempel bruke `schedule="@daily"` for å angi en daglig plan. For flere alternativer, se [Airflows dokumentasjon om planlegging](https://airflow.apache.org/docs/apache-airflow/stable/authoring-and-scheduling/index.html).
+
+#### Tester
+
+Teamet kan skrive tester for DAG-ene for å sikre at de fungerer som forventet. Testene legges i mappen `automation/statomaten/<team-navn>-<miljø>/dags/test/` og kjøres automatisk når teamet oppretter en pull request.
+
+For eksempler på hvordan man skriver tester for DAG-er, se [Airflows dokumentasjon om best practices for testing](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html).
+
+### Grafisk grensesnitt
+
+Statomaten har et grafisk grensesnitt i Airflow:
+
+1. Gå til Google Cloud-konsollen, og velg Google-prosjektet som inneholder Statomaten-miljøet, fra prosjektvelgeren øverst til venstre.
+1. Søk etter «Airflow» i søkefeltet øverst på siden, og velg «Managed Airflow» i søkeresultatene.
+
+   ![Søk etter Managed Airflow i Google Cloud-konsollen](../images/statomaten-search-airflow.png){#fig-statomaten-search-airflow}
+
+1. Klikk på lenken «Airflow» i kolonnen «Airflow webserver». Hvis du får spørsmål om å logge inn, gjøres dette med vanlig ssb-konto.
+
+   ![Lenken Airflow som åpner webserveren for Statomaten](../images/statomaten-airflow-webserver-link.png){#fig-statomaten-airflow-webserver-link}
+
+I grensesnittet kan teamet følge med på arbeidsflytene, kontrollere status på kjøringer og undersøke kjøringshistorikk og logger ved feil.
+
+### Data og tilganger
+
+Statomaten setter opp en tjenestekonto med tilgang til teamets kilde- og standardbøtter. Arbeidsflyten kan bare lese og skrive data som denne kontoen har tilgang til.
+
+### Datafangst via Maskinporten
+
+Statomaten kan hente data fra eksterne API-er som er beskyttet av Maskinporten ved å bruke en Maskinporten Guardian M2M-bruker. Se [dokumentasjonen for Maskinporten](./maskinporten-guardian.qmd#opprette-en-maskinporten-guardian-m2m-bruker) for hvordan man oppretter en slik bruker, og [kodeeksempelet for M2M-flyten](./maskinporten-guardian.qmd#m2m-flow) for hvordan man henter ut et token.
+
+For at Statomaten skal få tilgang til et Keycloak-token, må Statomaten sin tjenestekonto legges til i `credentials_access` for klienten i [keycloak-iac](https://github.com/statisticsnorway/keycloak-iac)-repoet. For eksempel:
+
+```{.text code-line-numbers="true"}
+amends ".../pkl/MaskinportenGuardianClient.pkl"
+
+api_shortname = "elhub"
+maskinporten_client_id = "2afce3ba-e318-4cfb-8aef-43271206a31a"
+maskinporten_audience = "https://test.maskinporten.no/"
+maskinporten_default_scopes {
+  "elhub:publicstakeholder"
+}
+credentials_access {
+  "play-obr-data-admins"
+  "play-obr-developers"
+  # The service account for 'statomaten' in the Google project 'play-obr-t-ju'
+  "serviceAccount:dapla-automation-sa@play-obr-t-ju.iam.gserviceaccount.com"
+}
+```
+
+Bytt ut `play-obr-t-ju` med prosjekt-ID-en til teamets prosjekt.
+
+### Nettverksåpning for utgående trafikk
+
+Statomaten kjører i et eget internt nettverk for teamet. Hvis arbeidsflyten må nå eksterne kilder, for eksempel API-er, må teamet søke om nettverkstilgang via Kundeservice. Her er en liste over eksisterende [nettverksåpninger i statomaten](https://github.com/statisticsnorway/terraform-dapla-cloud-composer/blob/main/locals.tf#L7-L37).
+
+Når teamet sender en søknad, bør følgende informasjon være med:
+
+- Hvilke URL-er trenger dere åpning til?
+- Er maskinporten vurdert?
+
+Dette gjør det raskere og lettere å behandle søknaden.
+
+### Python-versjoner
+
+Statomaten kjører med **Python 3.11** som standard. Hvis arbeidsflyten krever en annen Python-versjon, kan teamet overstyre dette ved å bygge et eget Python-image med valgfri python versjon sammen med alle python avhengighetene dere trenger. Dette kan gjøres på to forkjellige måter avhengig av hvor python koden ligger. 
+
+Hvis du ønsker å ta i bruk kode som ligger i egne statistikk repo velg **alternativ en**. Hvis du ønsker å skrive egen kode for automatisering som skal ligge i IAC repoet ta i bruk **alternativ to**.
+
+#### **Alternativ en: Statistikkode i et statistikkrepo**
+
+1. Opprett en fil som heter `Dockerfile` i roten av statistikkrepoet ditt.
+  Bruk eksempelet [her](https://github.com/statisticsnorway/dapla-composer-build-scripts/blob/main/example/Dockerfile) som utgangspunkt og tilpass det etter behov.
+
+    Hvis du endrer Python-versjonen (`requires-python`) i `pyproject.toml`, må du også oppdatere `ARG PYTHON_VERSION` i Dockerfilen slik at de samsvarer.
+
+2.  Opprett `.github/workflows/build-image.yaml` i repoet ditt. Workflowen kjøres fra **GitHub Actions** (fanen *Actions* i repoet, via `workflow_dispatch`), og den bygger
+og laster opp imaget til teamets Artifact Registry. Du må oppgi teamnavnet i `team_name`-inputen:
+```yaml
+name: Build and Push Image
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    uses: statisticsnorway/dapla-composer-build-scripts/.github/workflows/build-image.yaml@main
+    permissions:
+      contents: read
+      id-token: write
+    with:
+      team_name: my-team
+      dockerfile: Dockerfile
+```
+- Bytt ut `my-team` med navnet på Dapla-teamet ditt
+- Sett `dockerfile` til stien til Dockerfilen, relativt til roten av repoet.
+
+| Input        | Påkrevd | Beskrivelse                                                  |
+|--------------|---------|--------------------------------------------------------------|
+| `team_name`  | ja      | Dapla-teamet som eier Artifact Registry-repoet.              |
+| `dockerfile` | ja      | Sti til Dockerfilen i repoet ditt, relativt til roten.       |
+
+Se eksempel på [utfylt workflow her](https://github.com/statisticsnorway/stat-play-obr/blob/main/.github/workflows/build-image.yaml).
+
+Repoet ditt skal nå se slik ut:
+
+   ```text
+   <statistikkrepo>/
+     .github/workflows/build-image.yaml  # workflowen fra steg 2
+     Dockerfile                          # Dockerfil fra steg 1 
+     pyproject.toml                      # påkrevd
+     uv.lock | poetry.lock               # én av dem er påkrevd
+     README.md                           # valgfri
+     src/                                # påkrevd, koden din
+     config/                             # valgfri
+   ```
+
+3. Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry hvor imaget blir lastet opp. Sjekk det i Dapla Ctrl:
+
+    1. Gå til [Dapla Ctrl](https://dapla-ctrl.intern.ssb.no/#).
+    2. Åpne teamet ditt.
+    3. Gå til menyen **Artifact Registry**.
+    4. Under *Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact
+       Registry* skal statistikkrepoet ditt stå oppført.
+Står ikke repoet i listen, vil bygget feile ved autentisering. Tilføy repoet til listen før du går
+videre.
+
+![Bilde av tilgangssiden til team play-obr på Dapla Ctrl](../images/ar-permission-statomaten.png){fig-alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl" #fig-ar-perms-play-obr}
+
+4. Finn image taggen:
+
+For å finne taggen til imaget som ble bygget kan du navigere til ditt team sitt artifact registry in Google Console. Deretter kan du trykke på imaget ditt og kopiere taggen:
+
+![Bilde av Artifact Registry til team play-obr i Google Console](../images/artifact-registry-statomaten.png){fig-alt="Bilde av Artifact Registry til team play-obr i Google Console" #fig-ar-play-obr}
+
+![Bilde av stat-play-obr imaget til team play-obr i Google Console](../images/artifact-registry-statomaten-2.png){fig-alt="Bilde av stat-play-obr imaget til team play-obr i Google Console" #fig-ar-image-play-obr}
+
+
+5. Bruk imaget i en DAG
+
+::: {.callout-warning}
+## Miljøvariabler i KubernetesPodOperator 
+Det er viktig å merke seg at images som kjøres i airflow miljøet ikke har tilgang til miljøvariabler som er satt i airflow. Derfor er det nødvendig å kopiere disse inn via `env_vars` argumentet til `KubernetesPodOperator` hvis du behøver de til biblioteker som f.eks. `dapla-toobelt-pseudo` eller `dapla-toobelt-whodat`.
+:::
+
+```{.python filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"}
+import datetime
+from airflow import models
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
+
+with models.DAG(
+    dag_id="example_custom_python_dag",
+    schedule=None,
+    start_date=datetime.datetime(2024, 1, 1),
+) as dag:
+    KubernetesPodOperator(
+        task_id="run",
+        namespace="composer-user-workloads",
+        image="europe-north1-docker.pkg.dev/artifact-registry-5n/<team>-docker/automation/airflow/<repository>:<YYYY-MM-DD_HH-MM-SS>",
+        cmds=["python"],
+        arguments=["-u", "-c", "import src.functions.your_module; main()"],
+        # Pods don't inherit the Composer env vars that dapla-toolbelt-pseudo needs to authenticate.
+        env_vars={k: os.environ.get(k, "") for k in ("DAPLA_REGION", "PSEUDO_SERVICE_URL", "WHODAT_SERVICE_URL")},
+        get_logs=True,
+        do_xcom_push=False,
+    )
+```
+
+#### **Alternativ to: Statistikkode i teamets IaC-repo**
+
+1. Opprett en `pyproject.toml` i teamets IaC-repo under mappen `automation/statomaten/<team-navn>-<miljø>/`, sammen med koden som skal kjøres.
+Filen forteller Statomaten hvilken Python-versjon (`requires-python`) og hvilke Python-pakker (`dependencies`) imaget skal bygges med, og `src`-mappen inneholder koden som legges inn i imaget.
+Opprett `pyproject.toml` med ønsket Python-versjon før du lager resten av strukturen. Mappen kan for eksempel se slik ut:
+
+  ```text
+  teamname-<miljø>/
+  ├── pyproject.toml          # Avhengigheter, Python-versjon og bygg-konfigurasjon (imaget bygges fra denne)
+  ├── src/
+  │   └── teamname-<miljø>/            # Python-pakken = koden som legges inn i imaget
+  │       ├── __init__.py
+  │       ├── main.py         # Inngangspunkt (f.eks. `python -m project.main`)
+  │       └── ...             # Andre moduler (GCS-hjelpere, logikk)
+  └── dags/
+      └── yourDag.py          # Airflow-DAG; KubernetesPodOperator kjører imaget
+  ```
+
+  Et eksempel på `pyproject.toml`:
+
+  ```{.toml filename="automation/statomaten/dapla-example-prod/pyproject.toml"}
+  [project]
+  name = "statomaten-example"
+  version = "0.1.0"
+  requires-python = ">=3.12"
+  dependencies = [
+      "pandas==2.0.0",
+      "requests==2.31.0",
+  ]
+  ```
+
+  Bytt `3.12` med ønsket Python-versjon, og legg til de Python-pakkene teamet trenger i `dependencies`-listen.
+
+2. Opprett en PR 
+  Når teamet pusher `pyproject.toml` til `main`-branchen, startes en byggejobb automatisk. Denne jobben:
+
+  - Bygger et Docker-image basert på Python-versjonen og pakkene teamet har spesifisert
+  - Laster imaget opp til teamets Docker-register i Google Cloud (Artifact Registry)
+  - Gjør imaget tilgjengelig for arbeidsflyten
+
+  Jobben tar vanligvis noen minutter.
+
+3. Bruk imaget i arbeidsflyten
+
+  Når imaget er klart, kan teamet bruke det i DAG-filen ved hjelp av `KubernetesPodOperator`. Her er et eksempel:
+
+```{.python filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"}
+import datetime
+from airflow import models
+from airflow.providers.cncf.kubernetes.operators.pod import KubernetesPodOperator
+
+with models.DAG(
+    dag_id="example_custom_python_dag",
+    schedule=None,
+    start_date=datetime.datetime(2024, 1, 1),
+) as dag:
+    task = KubernetesPodOperator(
+        task_id='run_python_script',
+        namespace="composer-user-workloads",
+        image="europe-north1-docker.pkg.dev/artifact-registry-5n/docker-<teamname>/automation/airflow/<teamname>-test:<YYYY-MM-DD_HH-MM-SS>",
+        image_pull_policy="Always",
+        # Buildpacks images need the CNB launcher to set up PATH and dependencies.
+        cmds=["/cnb/lifecycle/launcher"],
+        arguments=["python3", "-u", "/workspace/script.py"],
+    )
+```
+
+
