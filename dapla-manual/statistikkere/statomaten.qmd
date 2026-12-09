@@ -317,13 +317,12 @@ with models.DAG(
     task = KubernetesPodOperator(
         task_id='run_python_script',
         namespace="composer-user-workloads",
-        image="europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:<YYYY-MM-DD_HH-MM-SS>",
+        image="europe-north1-docker.pkg.dev/artifact-registry-5n/docker-<teamname>/automation/airflow/<teamname>-test:<YYYY-MM-DD_HH-MM-SS>",
         image_pull_policy="Always",
         # Buildpacks images need the CNB launcher to set up PATH and dependencies.
         cmds=["/cnb/lifecycle/launcher"],
         arguments=["python3", "-u", "/workspace/script.py"],
     )
 ```
-Erstatt `teamname` i `image="europe-north1-docker.pkg.dev/artifact-registry-5n/teamname-docker/automation/airflow/teamname-test:<YYYY-MM-DD_HH-MM-SS>"` med ditt teams navn.
 
 
