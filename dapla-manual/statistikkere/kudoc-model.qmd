@@ -1,33 +1,36 @@
 ---
 title: KuDoc datamodell
-date-modified: 12/04/2026
+date-modified: 12/08/2026
 lightbox: true
 ---
 
-I KuDoc er det to sentrale konsepter: (data)**innsamling** og innsamlings**instrument**.
+I KuDoc skilles det mellom to sentrale begreper: data**innsamling** og innsamlings**instrument**.
 
-For en bestemt innsamling kan det bli tatt i bruk én eller flere instrumenter. Instrumentene brukt for en innsamling kan enten være av én og samme type – for eksempel to eller flere Altinn3-skjemaer (f.eks. et skjema for bedrifter og et annet for foretak) – eller det kan være forskjellige typer instrumenter brukt i én og samme innsamling – for eksempel Altinn3-skjema for de fleste foretak, pluss API-er for innhenting av data fra noen utvalgte, store foretak, som kan tilby en slik løsning.
+Én innsamling kan benytte ett eller flere instrumenter. Disse kan være:
 
-Informasjonselementer som inngår i KuDoc er delt i tre nivåer:
+- av samme type – for eksempel to eller flere Altinn3-skjemaer (f.eks. ett for bedrifter og ett for foretak)
+- av ulike typer – for eksempel Altinn3-skjema for de fleste opgavegivere, kombinert med direkte API-innhenting fra utvalgte, store foretak.
 
-1. Informasjonselementer som relaterer seg til **innsamlingen som helhet**.
-2. Opplysninger for instrument, der informasjonselementene er **felles for alle typer instrumenter** \above(altså: feltene er like / gjelder for alle instrumenter, uavhengig av instrumenttype – men ikke verdiene i de feltene: disse er egne for hvert enkelt instrument).
-3. Informasjonselementer for instrument som **bare er aktuelle for en bestemt instrumenttype** \
-– f.eks. opplysninger om intervju-modus (CATI | CAPI | CAWI m.m.) som kun gjelder for instrumenter av type spørreskjema for personer (p.t. vha. Blaise), mens RA/RS-skjemanummer (jf. [Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes)) kun er relevant for innsamlinger vha. skjemaer i Altinn.
+Informasjonselementene (feltene) i KuDoc er strukturert i tre nivåer:
+
+1. ***Innsamlingsnivå:\ *** opplysninger som gjelder *innsamlingen som helhet*
+2. ***Instrumentnivå-felles:*** \ felter som gjelder for alle instrumenter, uavhengig av type (dvs.: *feltene* er like for alle instrumenter, uavhengig av instrumenttype – mens selve verdiene i de feltene registreres unikt for hvert instrument)
+3. ***Instrumentspesifikt nivå:*** \ felter som kun er relevante for en bestemt instrumenttype \
+Eksempler: Intervjumodus (CATI, CAPI, CAWI osv.) gjelder kun for personundersøkelser (p.t. vha. Blaise), mens RA/RS-skjemanummer kun er aktuelt for skjemaer i Altinn (jf. [Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes)).
 
 De tre nivågruppene med informasjonselementer (1, 2 og 3 ovenfor) står beskrevet i nærmere detalj i egne underkapitler – der Innsamling-nivået er fordelt på tre underkapitler Grunnleggende info / Avtaler / Utvalgsplan, til sammen: \
 [1A. Innsamling – grunnleggende informasjon](#1a-innsamling---grunnleggende-informasjon), \
 [1B. Innsamling – Avtaler](#1b-innsamling---avtaler), \
 [1C. Innsamling – Utvalgsplan](#1c-innsamling---utvalgsplan), \
-[2. Instrument (alle typer)](#instrument-alle-typer) og \
+[2. Instrument (alle typer)](#instrument-alle-typer) \ og \
 [3. Instrument-spesifikke opplysninger](#instrument-spesifikke-opplysninger).
 
 Bruk av symboler:
 
-- [*Påkrevd for utkast*]{style="background-color:#ffd699;"} = informasjonselementet er obligatorisk i både status *Draft* og *Publisert*
+- [*Påkrevd for utkast*]{style="background-color:#ffd699;"} = informasjonselementet er obligatorisk i både status *Utkast* og *Publisert*
 - [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} = obligatorisk kun for status *Publisert*
 
-(for forklaring av status Draft vs. Publisert, se kapittel [Legge inn opplysninger](./kudoc-data-entry-via-gui.qmd))
+(for forklaring av status Utkast vs. Publisert, se kapittel [Registrere opplysninger via GUI](./kudoc-data-entry-via-gui.qmd))
 
 
 ## 1A. Innsamling – grunnleggende informasjon
@@ -63,6 +66,8 @@ Angis ved **kortnavn**, som velges fra liste fra Statistikkregisteret. Obligator
 Med utgangspunkt i det angitte kortnavnet, blir det fulle navnet til det statistiske produktet hentet inn fra Statistikkregisteret og vist i KuDoc.
 
 ### Oppdragstype
+
+Angir formålet for datainnsamlingen.
 
 Valgbare verdier: Offisiell statistikk | Markedsoppdrag | Forskning | Uttesting \
 Valg av den første verdien: *Offisiell statistikk* fordrer krav om at det må angis grunngivende statistikkprodukt (jf. forrige felt).
@@ -112,6 +117,9 @@ T.o. Etter hvert vil flere frist-felter komme til, tilpasset de forskjellige reg
 
 ## 1B. Innsamling – Avtaler
 
+Her kan du legge inn lenker til relevante interne og eksterne avtaler for rask tilgang. På sikt vil disse også kunne hentes automatisk via Statistikkregisteret. \ 
+Du kan også registrere informasjon dersom datainnsamlingen er forankret i vedtak eller hjemler utenfor SSB.
+
 ### Dokumenttype
 
 Valgbare verdier: \
@@ -151,7 +159,7 @@ Valgbare verdier p.t.: Freg | BoF | SSB-Matrikkelen | populasjon kommer ifra det
 
 ### Startifiseringsvariabler
 
-Verdier velges fra en preselektert del-liste fra [Kodeliste for enhetstyper](https://dataportal.ssb.no/classifications/702/codes)
+Verdier velges fra en preselektert del-liste (variant) av [Kodeliste for enhetstyper](https://dataportal.ssb.no/classifications/702/codes)
 
 ### Trekkemetode
 
@@ -163,11 +171,13 @@ Valgbare verdier: Enkelt tilfeldig | PPS
 
 ### Instrumenttype
 
-[*Påkrevd for utkast*]{style="background-color:#ffd699;"}
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
 I nåværende versjon er det implementert fem valgmuligheter: **Spørreundersøkelse for personer** (vha. Blaise, web og/el. app) | **Altinn** | **API** | **Filtransfer vha. SFTP** (dvs. for tiden: MOVEit) | **Webscraping** (enten maskinell eller manuelt)
 
 ### Navn på innsamlingsinstrumentet
+
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
 Selvvalgt fritekst. Brukes til å lett skille mellom eventuelle flere instrumenter av samme type i oversikten i KuDoc; vil også benyttes senere i Respondentregisteret, som vil være integrert mot KuDoc.
 
@@ -205,7 +215,7 @@ Velges fra listen over team-medlemmer i Dapla-teamet som ble angitt på Innsamli
 ### Altinn-instrument
 
 #### Skjema-ID
-
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
 Velges fra [Klass Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes) \
 Det velges på Nivå 1 av kodelisten, dvs. bare et 4-sifret nummer for skjemaet, uten undervaianter RA/RS/...  Hvilke varianter av skjema som er tilgjengelige for bruk for respondenter (tsv. Nivå 2 i kodelisten), blir avlest automatisk fra Klass.
 
@@ -213,75 +223,92 @@ Det velges på Nivå 1 av kodelisten, dvs. bare et 4-sifret nummer for skjemaet,
 
 ### Blaise-instrument
 
-Instrumentet er kalt 'Blaise' for korthet, i både GUI'et og KuDoc-kildekoden ellers – men det er ment å brukes generelt for **Spørreundersøkelser for personer**, ikke nødvendigvis bare utført vha. Blaise men likeså via web eller vha. app.
+Instrumentet er kalt 'Blaise' for korthet, i både GUI'et og KuDoc-kildekoden ellers – men det er ment å brukes generelt for **Spørreundersøkelser for personer**, ikke nødvendigvis bare utført vha. Blaise men også via web eller vha. app.
 
-#### Produktkode evt. arbeidsordre
+#### Prosjektnavn-forkortelse/kode
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
-Produktkode/arbeidsordre knyttet til innsamlingen (enten for innsamlingen som helhet, eller spesifikt for den innsamling-delen som utføres vha. det aktuelle instrumentet). Kan angis enten med 5 siffer dvs. kun prosjekt-/produktkode, eller med 7 siffer dvs. inkludert også sifre for fullstendig arbeidsordre.
+Produktkode evt. arbeidsordre knyttet til innsamlingen (enten for innsamlingen som helhet, eller spesifikt for den innsamling-delen som utføres vha. det aktuelle instrumentet). Kan angis enten med 5 siffer dvs. kun prosjekt-/produktkode, eller med 7 siffer dvs. inkludert også sifre for fullstendig arbeidsordre.
 
 #### Undersøkelsestype
 
 Valgbare verdier: Panel | Tverrsnitt
 
 #### Intervjumodus
-
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
 Flervalgsliste med mulige verdier: CAPI | CATI | CAWI | PAPI | Web | App
 
 ### API-instrument
 
 #### API-navn
-
-Navn på API-et som brukes for innsamlingen \
-(eksempel: 'Enhetsregisteret API')
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Navnet API-et er kjent under.
 
 #### Beskrivelse
 
 Kort beskrivelse av API-et som brukes for innsamlingen \
-(eksempel: 'REST API for henting av enhetsdata fra Brønnøysundregistrene')
 
 #### API URL
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
 URL (minst én - kan angis flere) til API-et el. API-er som brukes for innsamlingen \
-(eksempel: 'https://data.brreg.no/enhetsregisteret/api/enheter')
 
 Det ovennevnte feltet (samt de to påfølgende: OpenAPI-spec URL og Kildebøtte, og ett til felt: Maskinporten klient-ID), finnes dobbelt: ett for prod-miljø og ett for test-miljø.\
 Det som er påkrevd ved publisering er at minst én skal bli utfylt: API-URL for prod-miljø eller API-URL for testmiljø.
 
 #### OpenAPI spec URL
 
-URL til open API spesifikasjon \
-(eksempel: 'https://data.brreg.no/enhetsregisteret/api/openapi.json')
+Lenke til OpenAPI-spesifikasjonen.
 
 #### Kildebøtte
 
 ... for hhv. test- og prod-miljø.
 
+#### Autentiseringstype
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Hvordan kudoc-klienten logger inn. \
+Valgbare verdier: Maskinporten | OAuth 2.0 | API-nøkkel | Brukernavn og passord| Ingen autentisering
+
+Hvis [Maskinporten](./dapla-ctrl.qmd#maskinporten) velges som autentiseringstype, får man da opp i tillegg felt for *Maskinporten klient-ID*.
+
 #### Git-repo URL
 
 Adresse til Git-repo som inneholder kildekoden for API-integrasjonen.
 
-#### Autentiseringstype
-
-Valgbare verdier: Maskinporten | OAuth 2.0 | API-nøkkel | Brukernavn og passord| Ingen autentisering
-
-Hvis [Maskinporten](./dapla-ctrl.qmd#maskinporten) velges som autentiseringstype, får man da opp i tillegg felt for Maskinporten klient-ID.
-
 #### Dataformat
 
+Formatet dataene hentes i fra API-et. \
 Valgbare verdier: JSON | XML | CSV | Parquet
 
 #### Datafangstløsning
 
 Hvis datafangsttjeneste [Data-collector](./dapla-ctrl.qmd#data-collector) benyttes, kan denne informasjonen velges i dette feltet.
 
-#### Team som eier datafangstløsningen
+#### Team som eier datafangstløsning
 
 Velges fra listen over Dapla-team i SSB, som blir hentet fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt).
 
 
-### Filtransfer(SFTP)-instrument
+### SFTP-instrument
 
-#### ...
+#### Filnavn
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Navn på filen som leveres.
+
+#### Filformat
+
+Forventet filformat (CSV, XML, JSON, Excel, Parquet, Annet).
+
+#### Filstørrelse
+
+Omtrentlig filstørrelse.
+
+#### Målsti
+
+Stien filen leveres til.
+
+#### Kildebøtte
+
+Benyttes der det ikke er ens eget Dapla-team sin bøtte som er destinasjonen for transferjobben.
+
 
 ### Webscraping-instrument
 
