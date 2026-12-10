@@ -1,10 +1,14 @@
 ---
 title: kudoc-client
-date-modified: "07/02/2026"
+date-modified: "12/10/2026"
 lightbox: true
 ---
 
-`kudoc-client` er en del av Python-pakken [dapla-toolbelt-datafangst](./dapla-toolbelt-datafangst.qmd) og er et Python-bibliotek for å jobbe med [KuDoc](./kudoc.qmd) sitt REST API. Biblioteket kan brukes fra Jupyter-notebooks eller Python-skript for å bla i publiserte innsamlinger og administrere kladder programmatisk.
+`kudoc-client` er en del av Python-pakken [dapla-toolbelt-datafangst](./dapla-toolbelt-datafangst.qmd) og er et Python-bibliotek for å jobbe med [KuDoc](./kudoc.qmd) sitt REST API. Biblioteket kan brukes fra Jupyter-notebooks eller Python-skript for å bla i publiserte innsamlinger og administrere utkast programmatisk.
+
+::: {.callout-note appearance="simple"}
+Denne siden beskriver versjon **0.3.0** av `dapla-toolbelt-datafangst`. Se [Endringer mellom versjoner](#endringer-mellom-versjoner) hvis du oppgraderer fra en eldre versjon.
+:::
 
 ## Forberedelser
 
@@ -24,13 +28,17 @@ from kudoc_client import Collections, Drafts
 from dapla_toolbelt_datafangst import Collections, Drafts
 ```
 
+Alle datamodellene som trengs for å opprette og endre utkast (f.eks. `RequestCollection`, `CollectionInstrument`, `AltinnForm` og `PeriodPlan`) kan importeres direkte fra `kudoc_client`.
+
 ## Funksjonalitet
 
-Biblioteket håndterer automatisk autentisering via `dapla-auth-client`, og gir et objektorientert grensesnitt mot to hoveddeler av KuDoc APIet: publiserte innsamlinger (`Collections`) og kladder (`Drafts`).
+Biblioteket håndterer automatisk autentisering via `dapla-auth-client`, og gir et objektorientert grensesnitt mot to hoveddeler av KuDoc APIet: publiserte innsamlinger (`Collections`) og utkast (`Drafts`).
+
+Alle metoder som tar en `collection_id` godtar enten et heltall eller strengen fra `collection.id`. Tidsfiltre tar enten et `datetime`-objekt eller en ISO 8601-streng.
 
 ### Bla i publiserte innsamlinger
 
-`Collections` gir skrivebeskyttet tilgang til publiserte innsamlinger.
+`Collections` gir lesetilgang til publiserte innsamlinger og historikken deres. Søk og oppslag returnerer alltid den **aktive publiserte versjonen** av en innsamling.
 
 **Liste alle publiserte innsamlinger:**
 
@@ -54,6 +62,8 @@ print(collection.to_json())
 
 **Søke etter innsamlinger basert på navn:**
 
+Søket treffer på deler av navnet, og skiller ikke mellom store og små bokstaver.
+
 ```{.python filename="Notebook"}
 from kudoc_client import Collections
 
@@ -62,32 +72,88 @@ for c in results:
     print(f"{c.id}: {c.name}")
 ```
 
-**Søke etter innsamlinger basert på Altinn skjema-ID:**
+**Søke etter innsamlinger basert på Altinn skjema-ID eller Blaise-kortnavn:**
+
+Altinn skjema-ID er en firesifret kode fra [KLASS-kodeliste for RA/RS-nummer](https://www.ssb.no/klass/klassifikasjoner/916), f.eks. `"0329"`.
 
 ```{.python filename="Notebook"}
 from kudoc_client import Collections
 
-results = Collections.search_by_altinn_id("RA-0329")
-for c in results:
+for c in Collections.search_by_altinn_id("0329"):
+    print(f"{c.id}: {c.name}")
+
+for c in Collections.search_by_blaise_shortname("LFU"):
     print(f"{c.id}: {c.name}")
 ```
 
-**Hente alle versjoner av en innsamling:**
+**Hente versjoner av en innsamling:**
+
+Hver publisering lager en ny, nummerert versjon av innsamlingen.
+
+```{.python filename="Notebook"}
+from datetime import datetime, timezone
+from kudoc_client import Collections
+
+# Alle publiserte versjoner
+for v in Collections.get_versions(collection_id=42):
+    print(f"Versjon {v.version}: publisert {v.published_at} av {v.published_by}")
+
+# Én bestemt versjon, enten med versjonsnummer eller "latest"
+v2 = Collections.get_version(collection_id=42, version=2)
+
+# Versjonen som var aktiv på et gitt tidspunkt
+active = Collections.get_versions(
+    collection_id=42, at=datetime(2026, 3, 1, tzinfo=timezone.utc)
+)
+
+# Versjonene som var gjeldende i en periode (fra og med, til men ikke med)
+in_period = Collections.get_versions(
+    collection_id=42, from_="2026-01-01T00:00:00Z", to="2026-07-01T00:00:00Z"
+)
+```
+
+**Lese aktivitetsloggen til en innsamling:**
+
+Aktivitetsloggen viser hvem som har gjort hva med en innsamling, med nyeste hendelse først. Alle filtre er valgfrie.
 
 ```{.python filename="Notebook"}
 from kudoc_client import Collections
 
-versions = Collections.get_versions(collection_id=42)
-for v in versions:
-    info = v.version_information
-    print(f"Version {info.id} — status: {info.status}, updated: {info.last_updated_at}")
+for event in Collections.get_activity(
+    collection_id=42, path="sample_plan", action=["DRAFT_SAVED"]
+):
+    print(event.occurred_at, event.actor, event.action)
+    for change in event.changes or []:
+        print(f"  {change.op} {change.path}: {change.old_value} -> {change.new_value}")
+
+# Hendelsene som førte frem til versjon 2
+Collections.get_activity(collection_id=42, version=2)
+
+# Hendelsene etter siste publisering (dvs. i gjeldende utkast)
+Collections.get_activity(collection_id=42, version="draft")
+
+# Brukerne som finnes i aktivitetsloggen
+Collections.get_activity_actors(collection_id=42)
 ```
 
-### Administrere kladder
+`get_activity` støtter følgende filtre:
 
-`Drafts` gir CRUD-tilgang (opprette, lese, oppdatere, slette) til kladder, i tillegg til publisering.
+| Parameter | Beskrivelse |
+|---|---|
+| `path` | Kun endringer i dette feltet eller under det, f.eks. `"sample_plan"` eller `"collection_instrument[ci-001].name"` |
+| `actor` | Kun hendelser utført av denne brukeren |
+| `from_` / `to` | Kun hendelser fra og med / før dette tidspunktet |
+| `version` | Kun hendelsene som førte frem til denne versjonen, eller `"draft"` for hendelsene etter siste publisering. Kan ikke kombineres med `from_` eller `to` |
+| `action` | Kun hendelser med disse handlingene, f.eks. `["PUBLISHED"]` (se `ActivityAction` under [Enums](#enums)) |
+| `page` / `size` | Paginering. `page` starter på 0, `size` er 1–200 (standard 50) |
 
-**Liste egne kladder:**
+### Administrere utkast
+
+En innsamling starter alltid som et **utkast**. Når utkastet publiseres, blir det versjon 1. For å endre en publisert innsamling lager man et nytt utkast av den, lagrer endringene og publiserer på nytt. Det blir da neste versjon. Andre brukere ser den publiserte versjonen helt til det nye utkastet er publisert.
+
+Alle metodene i `Drafts` tar **innsamlingens ID** (`collection_id`).
+
+**Liste egne utkast:**
 
 ```{.python filename="Notebook"}
 import json
@@ -97,7 +163,7 @@ my_drafts = Drafts.list_mine()
 print(json.dumps([d.to_dict() for d in my_drafts], indent=2, default=str))
 ```
 
-**Liste kladder for alle teamene du er medlem av:**
+**Liste utkast for alle teamene du er medlem av:**
 
 ```{.python filename="Notebook"}
 from kudoc_client import Drafts
@@ -107,91 +173,213 @@ for d in team_drafts:
     print(f"{d.id}: {d.name} (team: {d.dapla_team.display_name})")
 ```
 
-**Hente en spesifikk kladd:**
+**Hente utkastet til en innsamling:**
 
 ```{.python filename="Notebook"}
 from kudoc_client import Drafts
 
-draft = Drafts.get(draft_id=123)
+draft = Drafts.get(collection_id=123)
 print(draft.to_json())
 ```
 
-**Opprette en ny kladd:**
+**Opprette en ny innsamling som utkast:**
+
+For å lagre et utkast er det tilstrekkelig å fylle ut `name`, `dapla_team_uniform_name`, `spec_categ_data` og minst ett `collection_instrument`. Eksempelet under fyller i tillegg ut alt som kreves for å kunne publisere (se [KuDoc datamodell](./kudoc-model.qmd) for hvilke felter som er påkrevd ved publisering).
 
 ```{.python filename="Notebook"}
+from datetime import datetime, timezone
 from kudoc_client import (
+    AltinnForm,
     CollectionInstrument,
     Drafts,
+    PeriodPlan,
+    RelevantDoc,
+    RelevantDocType,
     RequestCollection,
-    ToolConfig,
     ToolAltinn,
+    ToolConfig,
 )
-from dapla_toolbelt_datafangst._generated.kudoc_client.models.altinn_form import AltinnForm
 
 draft = Drafts.create(
     RequestCollection(
         name="Min nye innsamling",
         dapla_team_uniform_name="team-mitt-team",
         spec_categ_data=False,
+        statistics_register_id="137311",
+        information_provider=["04"],
+        reporting_unit_type=["05"],
+        valid_from=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        valid_until=datetime(2026, 12, 31, tzinfo=timezone.utc),
+        relevant_docs=[
+            RelevantDoc(
+                url="https://lovdata.no/dokument/NL/lov/2019-06-21-32",
+                type=RelevantDocType.external_agreement,
+            )
+        ],
+        period_plan=PeriodPlan(
+            check_in_freq="Aar",
+            start_date=datetime(2026, 1, 1, tzinfo=timezone.utc),
+        ),
         collection_instrument=[
             CollectionInstrument(
                 name="Altinn skjema",
+                instrument_source="04",
+                instrument_frequency="Aar",
                 tool=ToolConfig(
                     actual_instance=ToolAltinn(
                         tool_type="skjemaAltinn",
-                        forms=[AltinnForm(id="RA-0329", prefill=False)],
+                        forms=[AltinnForm(id="0329", prefill=False)],
                     )
                 ),
             )
         ],
     )
 )
-print(f"Opprettet kladd med ID: {draft.id}")
+print(f"Opprettet innsamling med ID: {draft.id}")
 ```
 
-**Oppdatere en eksisterende kladd:**
+**Lagre et utkast:**
+
+`Drafts.update` erstatter **hele** utkastet, så man må sende med alle feltene, ikke bare de man endrer. Det enkleste er å ta utgangspunkt i utkastet man allerede har:
 
 ```{.python filename="Notebook"}
 from kudoc_client import Drafts, RequestCollection
 
-existing = Drafts.get(draft_id=123)
 
-updated = Drafts.update(
-    draft_id=123,
-    draft=RequestCollection(
-        name="Oppdatert navn",
-        dapla_team_uniform_name=existing.dapla_team.uniform_name,
-        spec_categ_data=existing.spec_categ_data,
-        collection_instrument=existing.collection_instrument,
-    ),
-)
-print(f"Oppdatert: {updated.name}")
+def request_from(collection):
+    """Lag en RequestCollection med innholdet i en innsamling, klar til å endres og lagres."""
+    data = collection.to_dict()
+    data["dapla_team_uniform_name"] = collection.dapla_team.uniform_name
+    return RequestCollection.from_dict(data)
+
+
+existing = Drafts.get(collection_id=123)
+request = request_from(existing)
+request.name = "Oppdatert navn"
+
+updated = Drafts.update(collection_id=123, draft=request)
+print(f"Lagret: {updated.name}")
 ```
 
-**Publisere en kladd:**
+**Publisere et utkast:**
 
 ```{.python filename="Notebook"}
 from kudoc_client import Drafts
 
-published = Drafts.publish(draft_id=123)
-print(f"Publisert innsamling med ID: {published.id}")
+published = Drafts.publish(collection_id=123)
+print(f"Publiserte versjon {published.version} av innsamling {published.id}")
 ```
 
-**Slette en kladd:**
+Publiseringen feiler med `409 Conflict` hvis utkastet mangler noe som kreves for å publisere, f.eks. innkvitteringsfrekvens, oppstartsdato eller leverandør av data for et instrument. Feilmeldingen viser hva som mangler.
+
+**Endre en publisert innsamling:**
+
+`Drafts.start_edit` returnerer det eksisterende utkastet til innsamlingen hvis det finnes et. Hvis ikke, lages et nytt utkast fra den aktive publiserte versjonen.
 
 ```{.python filename="Notebook"}
 from kudoc_client import Drafts
 
-Drafts.delete(draft_id=123)
+draft = Drafts.start_edit(collection_id=123)
+request = request_from(draft)  # se "Lagre et utkast" over
+request.name = "Nytt navn"
+Drafts.update(collection_id=123, draft=request)
+Drafts.publish(collection_id=123)  # blir neste versjon
 ```
+
+**Forkaste et utkast eller slette en innsamling:**
+
+```{.python filename="Notebook"}
+from kudoc_client import Drafts
+
+# Forkast utkastet til en publisert innsamling. De publiserte versjonene beholdes.
+Drafts.discard(collection_id=123)
+
+# Slett en innsamling som aldri har vært publisert
+Drafts.delete(collection_id=456)
+```
+
+::: {.callout-warning appearance="simple"}
+`Drafts.delete` kan kun brukes på innsamlinger som **aldri har vært publisert**, og kan ikke angres. For å kaste et utkast til en publisert innsamling, bruk `Drafts.discard`.
+:::
 
 ## Datamodeller
 
-`kudoc-client` bruker samme begreper og felter som beskrevet i [KuDoc sin datamodell](./kudoc-model.qmd). De viktigste typene er:
+`kudoc-client` bruker samme begreper og felter som beskrevet i [KuDoc sin datamodell](./kudoc-model.qmd).
 
-- `RequestCollection` — brukes når man oppretter eller oppdaterer en kladd
-- `ResponseCollection` — returneres fra alle leseoperasjoner, og inneholder i tillegg `id`, `dapla_team` og `version_information`
-- `CollectionInstrument` — beskriver et enkelt innsamlingsinstrument, med et `tool`-felt som er én av `ToolAltinn` (skjema), `ToolBlaise` (intervju) eller `ToolAPI` (API-basert innsamling)
+### RequestCollection
+
+Brukes når man oppretter eller lagrer et utkast.
+
+| Felt | Type | Påkrevd | Beskrivelse |
+|---|---|---|---|
+| `name` | `str` | Ja | Navn på innsamlingen |
+| `dapla_team_uniform_name` | `str` | Ja | Teamnavn for Dapla-teamet (f.eks. `team-mitt-team`) |
+| `spec_categ_data` | `bool` | Ja | Om innsamlingen inneholder særlige kategorier av personopplysninger |
+| `collection_instrument` | `list[CollectionInstrument]` | Ja | Liste med innsamlingsinstrumenter |
+| `assignment_type` | `AssignmentType` | Nei | `Stat` (offisiell statistikk) eller `Marked` (markedsoppdrag) |
+| `relevant_docs` | `list[RelevantDoc]` | Nei | Lenker til relevante dokumenter, med type og valgfri kommentar (`comment`) |
+| `reporting_unit_type` | `list[str]` | Nei | Enhetstyper for rapporteringsenheter |
+| `statistics_register_id` | `str` | Nei | ID i Statistikkregisteret |
+| `information_provider` | `list[str]` | Nei | Leverandører av data ([KLASS #712](https://www.ssb.no/klass/klassifikasjoner/712)) |
+| `valid_from` | `datetime` | Nei | Gyldig fra |
+| `valid_until` | `datetime` | Nei | Gyldig til |
+| `sample_plan` | `SamplePlan` | Nei | Utvalgsplan |
+| `period_plan` | `PeriodPlan` | Nei | Periodeplan (innkvitteringsfrekvens, oppstartsdato m.m.) |
+
+Feltene som er merket «Nei» er ikke påkrevd for å lagre et utkast, men mange av dem er påkrevd ved publisering.
+
+### ResponseCollection
+
+Returneres fra alle leseoperasjoner. Inneholder alle feltene i `RequestCollection`, i tillegg til:
+
+| Felt | Type | Beskrivelse |
+|---|---|---|
+| `id` | `str` | Unik ID for innsamlingen |
+| `dapla_team` | `Team` | Teamobjekt (`uniform_name`, `display_name`, `section_name`) |
+| `version_information` | `VersionInformation` | Versjons-ID, status, tidsstempler og forfatter |
+| `version` | `int` | Publisert versjonsnummer (1, 2, 3, ...). `None` for et utkast |
+| `is_active` | `bool` | `True` for den gjeldende publiserte versjonen. Alltid `False` for et utkast |
+| `published_at` | `datetime` | Tidspunkt versjonen ble publisert. `None` for et utkast |
+| `published_by` | `str` | E-post til brukeren som publiserte versjonen. `None` for et utkast |
+
+### CollectionInstrument
+
+Beskriver et enkelt innsamlingsinstrument.
+
+| Felt | Type | Beskrivelse |
+|---|---|---|
+| `id` | `str` | Unik ID |
+| `name` | `str` | Navn på instrumentet |
+| `instrument_source` | `str` | Leverandør av data for instrumentet |
+| `instrument_frequency` | `str` | Mottaksfrekvens: `Engangs`, `10aar`, `5aar`, `4aar`, `3aar`, `2aar`, `Aar`, `Halvaar`, `Kvartal`, `Termin`, `Maaned`, `Uke`, `Dag`, `Kontinuerlig`, `AdHoc` |
+| `ext_contact` | `list[InstrumentContact]` | Eksterne kontaktpersoner |
+| `int_contact` | `list[InstrumentContact]` | Interne kontaktpersoner i SSB |
+| `tool` | `ToolConfig` | Konfigurasjon av innsamlingsverktøy (se [Verktøytyper](#verktøytyper)) |
+
+`PeriodPlan.check_in_freq` (innkvitteringsfrekvens) tar de samme verdiene som `instrument_frequency`, bortsett fra `AdHoc`. Lagring av et utkast med en annen verdi gir `400 Bad Request`.
+
+### Verktøytyper
+
+`ToolConfig` inneholder én av fem verktøytyper:
+
+| Type | `tool_type` | Felter |
+|---|---|---|
+| `ToolAltinn` — skjema i Altinn | `"skjemaAltinn"` | `forms`: liste med `AltinnForm` (hver med `id` og `prefill`) |
+| `ToolBlaise` — intervju i Blaise | `"blaise"` | `name_acronym`, `survey_type` (`Panel` / `Tverrsnitt`), `interview_mode` (`CAPI`, `CATI`, `CAWI`, `PAPI`, `APP`), `volume` |
+| `ToolAPI` — API-basert innsamling | `"api"` | `api_name`, `description`, `api_url_test`, `api_url_prod`, `authentication_type` (`maskinporten`, `oauth2`, `api_key`, `basic`, `none`), `data_format` (`json`, `csv`, `xml`, `parquet`) m.fl. |
+| `ToolFile` — filoverføring | `"file"` | `name`, `format`, `size`, `source_bucket`, `destination_path`, `comments` |
+| `ToolWebscraping` — webskraping | `"webscraping"` | `base_urls`, `git_repo`, `comments` |
+
+### Enums
+
+| Enum | Verdier |
+|---|---|
+| `Status` | `DRAFT` (utkast), `PUBLISHED` (publisert), `ARCHIVED` (arkivert) |
+| `AssignmentType` | `Stat`, `Marked` |
+| `RelevantDocType` | `delivery_agreement` (Leveranseavtale), `cooperation_agreement` (Samarbeidsavtale), `other_agreement` (Annet (avtale)), `external_agreement` (Annet (Eksterne vedtak/hjemmel)) |
+| `SourceRegister` | `freg`, `bof`, `ssb_matrikkelen`, `received_dataset`, `other` |
+| `Coverage` | `full_count`, `sample` |
+| `ActivityAction` | `COLLECTION_CREATED`, `DRAFT_CREATED`, `VERSION_RESTORED`, `DRAFT_SAVED`, `PUBLISHED`, `DRAFT_DISCARDED`, `COLLECTION_DELETED`, `ARCHIVED` |
 
 ## Konfigurasjon
 
@@ -240,11 +428,74 @@ except DaplaClientError as e:
 | 403 | Forbidden — ingen tilgang til ressursen |
 | 404 | Not found — sjekk at ID-en er riktig |
 | 405 | Operasjonen er ikke tillatt for gjeldende ressurstilstand |
-| 409 | Konflikt med eksisterende data |
+| 409 | Konflikt med eksisterende data, f.eks. et utkast som mangler noe som kreves for å publisere (detaljene viser hva som mangler) |
+| 5xx | En tjeneste KuDoc er avhengig av (KLASS, Statistikkregisteret, Dapla) er utilgjengelig; detaljene viser hvilken |
+
+## Metodeoversikt
+
+### Collections (kun lesing)
+
+| Metode | Beskrivelse |
+|---|---|
+| `Collections.list_collections()` | Lister den aktive versjonen av alle publiserte innsamlinger |
+| `Collections.get_collection(collection_id)` | Henter den aktive versjonen av en innsamling |
+| `Collections.search_by_name(name)` | Søker på navn (delvis treff, skiller ikke mellom store og små bokstaver) |
+| `Collections.search_by_altinn_id(altinn_form_id)` | Søker på Altinn skjema-ID |
+| `Collections.search_by_blaise_shortname(blaise_shortname)` | Søker på Blaise-kortnavn |
+| `Collections.get_versions(collection_id, at=None, from_=None, to=None)` | Henter publiserte versjoner, eventuelt den som var aktiv på et tidspunkt eller i en periode |
+| `Collections.get_version(collection_id, version)` | Henter én versjon, med versjonsnummer eller `"latest"` |
+| `Collections.get_activity(collection_id, path=None, actor=None, from_=None, to=None, version=None, action=None, page=None, size=None)` | Henter aktivitetsloggen, nyeste først |
+| `Collections.get_activity_actors(collection_id, from_=None, to=None)` | Henter brukerne som finnes i aktivitetsloggen |
+
+### Drafts
+
+| Metode | Beskrivelse |
+|---|---|
+| `Drafts.list_mine()` | Lister utkast opprettet av innlogget bruker |
+| `Drafts.list_team_drafts()` | Lister utkast for alle teamene brukeren er medlem av |
+| `Drafts.get(collection_id)` | Henter utkastet til en innsamling |
+| `Drafts.create(draft)` | Oppretter en ny innsamling som utkast |
+| `Drafts.update(collection_id, draft)` | Lagrer utkastet (erstatter hele utkastet) |
+| `Drafts.publish(collection_id)` | Publiserer utkastet som neste versjon |
+| `Drafts.start_edit(collection_id)` | Henter et utkast for å endre en publisert innsamling |
+| `Drafts.discard(collection_id)` | Forkaster utkastet til en publisert innsamling |
+| `Drafts.delete(collection_id)` | Sletter en innsamling som aldri har vært publisert |
+
+## Eksempel-notebooks
+
+Eksempel-notebooks ligger i [demo-mappen](https://github.com/statisticsnorway/dapla-toolbelt-datafangst/tree/main/demo) i GitHub-repoet til `dapla-toolbelt-datafangst`, og oppdateres sammen med pakken. Last dem ned og kjør dem i Jupyter på Dapla Lab; endre `TEAM` til et Dapla-team du er medlem av før du starter.
+
+- [les_innsamlinger.ipynb](https://github.com/statisticsnorway/dapla-toolbelt-datafangst/blob/main/demo/les_innsamlinger.ipynb) viser hvordan du leser og søker i publiserte innsamlinger, og ser dine egne og teamets utkast. Notebooken endrer ingenting.
+- [komplett_eksempel.ipynb](https://github.com/statisticsnorway/dapla-toolbelt-datafangst/blob/main/demo/komplett_eksempel.ipynb) går gjennom hele livsløpet til en innsamling: lese og søke, opprette et utkast med alle fem verktøytyper, lagre, publisere, endre til versjon 2, hente versjoner, lese aktivitetsloggen og håndtere feil. Notebooken publiserer bare når du setter `PUBLISER = True`; ellers slettes utkastet til slutt.
+- [feilmeldinger.ipynb](https://github.com/statisticsnorway/dapla-toolbelt-datafangst/blob/main/demo/feilmeldinger.ipynb) viser hvilke feilmeldinger API-et gir når du prøver å slette en publisert innsamling, og når du endrer felt som er låst etter første publisering.
+
+::: {.callout-warning appearance="simple"}
+En publisert innsamling kan ikke slettes. `feilmeldinger.ipynb`, og `komplett_eksempel.ipynb` med `PUBLISER = True`, lar derfor publiserte innsamlinger bli liggende i miljøet du kjører mot.
+:::
+
+## Endringer mellom versjoner
+
+### Versjon 0.3.0
+
+Den genererte klienten er oppdatert til siste versjon av KuDoc APIet.
+
+- `RelevantDocType`: `vedtak` og `other_vedtak` er fjernet, og ny verdi `external_agreement` (Annet (Eksterne vedtak/hjemmel)) er lagt til. KuDoc avviser de fjernede verdiene.
+- `RelevantDoc` har fått et nytt, valgfritt felt `comment`.
+- `ToolFile`: `path` og `source_path` er fjernet.
+
+### Versjon 0.2.0
+
+KuDoc sine endepunkter for utkast og innsamlinger er slått sammen, slik at et utkast nå identifiseres med innsamlingens ID.
+
+- Metodene i `Drafts` tar `collection_id` i stedet for `draft_id`. Kode som sender ID-en som posisjonsargument fungerer fortsatt.
+- `Collections.search_by_altinn_id` tar `altinn_form_id` i stedet for `altinn_questionnaire_id`.
+- `Drafts.delete` sletter nå kun innsamlinger som aldri har vært publisert. Bruk `Drafts.discard` for å forkaste utkastet til en publisert innsamling.
+- Nye metoder: `Drafts.start_edit`, `Drafts.discard`, `Collections.search_by_blaise_shortname`, `Collections.get_version`, `Collections.get_activity` og `Collections.get_activity_actors`, i tillegg til filtre på `Collections.get_versions`.
 
 ## Ressurser
 
 - **Dokumentasjon**: [https://statisticsnorway.github.io/dapla-toolbelt-datafangst](https://statisticsnorway.github.io/dapla-toolbelt-datafangst)
 - **Kildekode**: [https://github.com/statisticsnorway/dapla-toolbelt-datafangst](https://github.com/statisticsnorway/dapla-toolbelt-datafangst)
+- **Eksempel-notebooks**: [demo-mappen i GitHub-repoet](https://github.com/statisticsnorway/dapla-toolbelt-datafangst/tree/main/demo)
 - **PyPI**: [https://pypi.org/project/dapla-toolbelt-datafangst/](https://pypi.org/project/dapla-toolbelt-datafangst/)
 - **Rapporter problemer**: [GitHub Issues](https://github.com/statisticsnorway/dapla-toolbelt-datafangst/issues)
