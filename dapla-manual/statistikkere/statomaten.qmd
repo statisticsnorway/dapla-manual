@@ -32,7 +32,7 @@ Før teamet kan bruke Statomaten, må tjenesten aktiveres som en *feature* i IaC
 ### Aktiver Statomaten
 
 For å aktivere statomaten ta kontakt med Team Statistikktjenester via Kundeservice så gjør vi dette for dere. Husk å spesifisere
-hvilket Dapla team dette gjelder.
+hvilket Dapla-team dette gjelder. Hvis dere følger [Alternativ 1: Statistikkode i et statistikkrepo](#alternativ-en-statistikkode-i-et-statistikkrepo), må også navnet på statistikkrepoet spesifiseres.
 
 ### Mappestruktur
 
@@ -192,28 +192,16 @@ Repoet ditt skal nå se slik ut:
      config/                             # valgfri
    ```
 
-3. Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry hvor imaget blir lastet opp. Sjekk det i Dapla Ctrl:
+3. Finn image taggen:
 
-    1. Gå til [Dapla Ctrl](https://dapla-ctrl.intern.ssb.no/#).
-    2. Åpne teamet ditt.
-    3. Gå til menyen **Artifact Registry**.
-    4. Under *Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact
-       Registry* skal statistikkrepoet ditt stå oppført.
-Står ikke repoet i listen, vil bygget feile ved autentisering. Tilføy repoet til listen før du går
-videre.
-
-![Bilde av tilgangssiden til team play-obr på Dapla Ctrl](../images/ar-permission-statomaten.png){fig-alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl" #fig-ar-perms-play-obr}
-
-4. Finn image taggen:
-
-For å finne taggen til imaget som ble bygget kan du navigere til ditt team sitt artifact registry in Google Console. Deretter kan du trykke på imaget ditt og kopiere taggen:
+Gå til [Artifact Registry](https://console.cloud.google.com/artifacts/docker/artifact-registry-5n/europe-north1) (krever innlogging i Google Cloud) og finn ditt team. Trykk deretter på imaget ditt og kopier taggen:
 
 ![Bilde av Artifact Registry til team play-obr i Google Console](../images/artifact-registry-statomaten.png){fig-alt="Bilde av Artifact Registry til team play-obr i Google Console" #fig-ar-play-obr}
 
 ![Bilde av stat-play-obr imaget til team play-obr i Google Console](../images/artifact-registry-statomaten-2.png){fig-alt="Bilde av stat-play-obr imaget til team play-obr i Google Console" #fig-ar-image-play-obr}
 
 
-5. Bruk imaget i en DAG
+4. Bruk imaget i en DAG
 
 ::: {.callout-warning}
 ## Miljøvariabler i KubernetesPodOperator 
