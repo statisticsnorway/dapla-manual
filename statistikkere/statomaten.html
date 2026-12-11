@@ -1003,7 +1003,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>Før teamet kan bruke Statomaten, må tjenesten aktiveres som en <em>feature</em> i IaC-repoet.</p>
 <section id="aktiver-statomaten" class="level3">
 <h3 class="anchored" data-anchor-id="aktiver-statomaten">Aktiver Statomaten</h3>
-<p>For å aktivere statomaten ta kontakt med Team Statistikktjenester via Kundeservice så gjør vi dette for dere. Husk å spesifisere hvilket Dapla team dette gjelder.</p>
+<p>For å aktivere statomaten ta kontakt med Team Statistikktjenester via Kundeservice så gjør vi dette for dere. Husk å spesifisere hvilket Dapla-team dette gjelder. Hvis dere følger <a href="#alternativ-en-statistikkode-i-et-statistikkrepo">Alternativ 1: Statistikkode i et statistikkrepo</a>, må også navnet på statistikkrepoet spesifiseres.</p>
 </section>
 <section id="mappestruktur" class="level3">
 <h3 class="anchored" data-anchor-id="mappestruktur">Mappestruktur</h3>
@@ -1182,49 +1182,30 @@ Figur&nbsp;2: Lenken Airflow som åpner webserveren for Statomaten
   src/                                # påkrevd, koden din
   config/                             # valgfri</code></pre>
 <ol start="3" type="1">
-<li><p>Før du bygger imaget må repoet ditt ha tilgang til å skrive til teamets Artifact Registry hvor imaget blir lastet opp. Sjekk det i Dapla Ctrl:</p>
-<ol type="1">
-<li>Gå til <a href="https://dapla-ctrl.intern.ssb.no/#">Dapla Ctrl</a>.</li>
-<li>Åpne teamet ditt.</li>
-<li>Gå til menyen <strong>Artifact Registry</strong>.</li>
-<li>Under <em>Oversikt over Github-repositorier som har tilgang til å skrive til teamets Artifact Registry</em> skal statistikkrepoet ditt stå oppført. Står ikke repoet i listen, vil bygget feile ved autentisering. Tilføy repoet til listen før du går videre.</li>
-</ol></li>
-</ol>
-<div id="fig-ar-perms-play-obr" class="quarto-float quarto-figure quarto-figure-center anchored" alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl">
-<figure class="quarto-float quarto-float-fig figure">
-<div aria-describedby="fig-ar-perms-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="../images/ar-permission-statomaten.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figur&nbsp;3: Bilde av tilgangssiden til team play-obr på Dapla Ctrl"><img src="../images/ar-permission-statomaten.png" class="img-fluid figure-img" alt="[Bilde av tilgangssiden til team play-obr på Dapla Ctrl"></a>
-</div>
-<figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ar-perms-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figur&nbsp;3: Bilde av tilgangssiden til team play-obr på Dapla Ctrl
-</figcaption>
-</figure>
-</div>
-<ol start="4" type="1">
 <li>Finn image taggen:</li>
 </ol>
-<p>For å finne taggen til imaget som ble bygget kan du navigere til ditt team sitt artifact registry in Google Console. Deretter kan du trykke på imaget ditt og kopiere taggen:</p>
+<p>Gå til <a href="https://console.cloud.google.com/artifacts/docker/artifact-registry-5n/europe-north1">Artifact Registry</a> (krever innlogging i Google Cloud) og finn ditt team. Trykk deretter på imaget ditt og kopier taggen:</p>
 <div id="fig-ar-play-obr" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bilde av Artifact Registry til team play-obr i Google Console">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ar-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="../images/artifact-registry-statomaten.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figur&nbsp;4: Bilde av Artifact Registry til team play-obr i Google Console"><img src="../images/artifact-registry-statomaten.png" class="img-fluid figure-img" alt="Bilde av Artifact Registry til team play-obr i Google Console"></a>
+<a href="../images/artifact-registry-statomaten.png" class="lightbox" data-gallery="quarto-lightbox-gallery-3" title="Figur&nbsp;3: Bilde av Artifact Registry til team play-obr i Google Console"><img src="../images/artifact-registry-statomaten.png" class="img-fluid figure-img" alt="Bilde av Artifact Registry til team play-obr i Google Console"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ar-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figur&nbsp;4: Bilde av Artifact Registry til team play-obr i Google Console
+Figur&nbsp;3: Bilde av Artifact Registry til team play-obr i Google Console
 </figcaption>
 </figure>
 </div>
 <div id="fig-ar-image-play-obr" class="quarto-float quarto-figure quarto-figure-center anchored" alt="Bilde av stat-play-obr imaget til team play-obr i Google Console">
 <figure class="quarto-float quarto-float-fig figure">
 <div aria-describedby="fig-ar-image-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-<a href="../images/artifact-registry-statomaten-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-5" title="Figur&nbsp;5: Bilde av stat-play-obr imaget til team play-obr i Google Console"><img src="../images/artifact-registry-statomaten-2.png" class="img-fluid figure-img" alt="Bilde av stat-play-obr imaget til team play-obr i Google Console"></a>
+<a href="../images/artifact-registry-statomaten-2.png" class="lightbox" data-gallery="quarto-lightbox-gallery-4" title="Figur&nbsp;4: Bilde av stat-play-obr imaget til team play-obr i Google Console"><img src="../images/artifact-registry-statomaten-2.png" class="img-fluid figure-img" alt="Bilde av stat-play-obr imaget til team play-obr i Google Console"></a>
 </div>
 <figcaption class="quarto-float-caption-bottom quarto-float-caption quarto-float-fig" id="fig-ar-image-play-obr-caption-0ceaefa1-69ba-4598-a22c-09a6ac19f8ca">
-Figur&nbsp;5: Bilde av stat-play-obr imaget til team play-obr i Google Console
+Figur&nbsp;4: Bilde av stat-play-obr imaget til team play-obr i Google Console
 </figcaption>
 </figure>
 </div>
-<ol start="5" type="1">
+<ol start="4" type="1">
 <li>Bruk imaget i en DAG</li>
 </ol>
 <div class="callout callout-style-default callout-warning callout-titled">
