@@ -1,6 +1,6 @@
 ---
 title: KuDoc datamodell
-date-modified: 12/08/2026
+date-modified: 12/15/2026
 lightbox: true
 ---
 
@@ -78,7 +78,7 @@ Valg av den første verdien: *Offisiell statistikk* fordrer krav om at det må a
 
 Liste med verdier fra [Kodeliste for SSB-datakilder](https://dataportal.ssb.no/classifications/712/codes). Angir konkrete kilder/leverandører - f.eks. NAV, Utdanningsdirektoratet, eller samlebegrep for SSBs egne utvalgsundersøkelser (–> kodeverdi 67).
 
-Verdier valgt i listen her på innsamlings-nivå, utgjør tillatte verdier for *Instrument-datakilde* på de enkelte instrumentene som er knyttet til innsamlingen (se neste avsnitt: [Instrument (alle typer)](#instrument-alle-typer)).
+Verdier valgt i listen her på innsamlings-nivå, utgjør tillatte verdier i feltet [Leverandør av data for instrumentet](#leverandør-av-data-for-instrumentet) på de enkelte instrumentene som er knyttet til innsamlingen.
 
 ### Enhetstyper for rapporteringsenheter
 
@@ -94,7 +94,7 @@ Avkryssingsboks for å angi om innsamlingen inkluderer særlige kategorier av pe
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-Frekvensen som data samles inn med og kontrolleres for at alle enheter har rapportert. Velges fra liste med følgende verdier: Engangs | Hvert 10. år | Hvert 5. år | Hvert 4. år | Hvert 3. år | Hvert 2. år | Årlig | Halvårlig | Kvartalsvis | Termin (= hverannen mnd.) | Månedlig | Ukentlig.
+Frekvensen som data samles inn med og kontrolleres for at alle enheter har rapportert. Velges fra liste med følgende verdier: Engangs | Hvert 10. år | Hvert 5. år | Hvert 4. år | Hvert 3. år | Hvert 2. år | Årlig | Halvårlig | Kvartalsvis | Hver annen mnd. | Månedlig | Ukentlig.
 
 ### Oppstarts-/initieringsdato for innsamling
 
@@ -217,7 +217,7 @@ Velges fra listen over team-medlemmer i Dapla-teamet som ble angitt på Innsamli
 #### Skjema-ID
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
 Velges fra [Klass Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes) \
-Det velges på Nivå 1 av kodelisten, dvs. bare et 4-sifret nummer for skjemaet, uten undervaianter RA/RS/...  Hvilke varianter av skjema som er tilgjengelige for bruk for respondenter (tsv. Nivå 2 i kodelisten), blir avlest automatisk fra Klass.
+Det velges på Nivå 1 av kodelisten, dvs. bare et 4-sifret nummer for skjemaet, uten undervarianter RA/RS/...  Hvilke varianter av skjema som er tilgjengelige for bruk for respondenter (tsv. Nivå 2 i kodelisten), blir avlest automatisk fra Klass.
 
 #### Forhåndsutfylles dette skjemaet?
 
@@ -252,7 +252,7 @@ Kort beskrivelse av API-et som brukes for innsamlingen \
 URL (minst én - kan angis flere) til API-et el. API-er som brukes for innsamlingen \
 
 Det ovennevnte feltet (samt de to påfølgende: OpenAPI-spec URL og Kildebøtte, og ett til felt: Maskinporten klient-ID), finnes dobbelt: ett for prod-miljø og ett for test-miljø.\
-Det som er påkrevd ved publisering er at minst én skal bli utfylt: API-URL for prod-miljø eller API-URL for testmiljø.
+Det som er påkrevd ved publisering er at minst én skal bli utfylt: API-URL for prod-miljø eller/og API-URL for testmiljø.
 
 #### OpenAPI spec URL
 
@@ -295,7 +295,7 @@ Navn på filen som leveres.
 
 #### Filformat
 
-Forventet filformat (CSV, XML, JSON, Excel, Parquet, Annet).
+Forventet filformat (CSV, XML, JSON, Excel, Parquet, annet).
 
 #### Filstørrelse
 
@@ -303,11 +303,11 @@ Omtrentlig filstørrelse.
 
 #### Målsti
 
-Stien filen leveres til.
+Katalogen filen legges i før den overføres til skyen med Transfer-tjenesten.
 
-#### Kildebøtte
+#### Annen kildebøtte
 
-Benyttes der det ikke er ens eget Dapla-team sin bøtte som er destinasjonen for transferjobben.
+Benyttes når transferjobben skal levere til en bøtte utenfor ens eget Dapla-team.
 
 
 ### Webscraping-instrument
