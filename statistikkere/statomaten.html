@@ -1226,25 +1226,26 @@ Figur&nbsp;4: Bilde av stat-play-obr imaget til team play-obr i Google Console
 <pre><strong>automation/statomaten/dapla-example-prod/dags/example_dag.py</strong></pre>
 </div>
 <div class="code-copy-outer-scaffold"><div class="sourceCode" id="cb5" data-filename="automation/statomaten/dapla-example-prod/dags/example_dag.py"><pre class="sourceCode python code-with-copy"><code class="sourceCode python"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> datetime</span>
-<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow <span class="im">import</span> models</span>
-<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow.providers.cncf.kubernetes.operators.pod <span class="im">import</span> KubernetesPodOperator</span>
-<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a></span>
-<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> models.DAG(</span>
-<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>    dag_id<span class="op">=</span><span class="st">"example_custom_python_dag"</span>,</span>
-<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    schedule<span class="op">=</span><span class="va">None</span>,</span>
-<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    start_date<span class="op">=</span>datetime.datetime(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
-<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> dag:</span>
-<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>    KubernetesPodOperator(</span>
-<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>        task_id<span class="op">=</span><span class="st">"run"</span>,</span>
-<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        namespace<span class="op">=</span><span class="st">"composer-user-workloads"</span>,</span>
-<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        image<span class="op">=</span><span class="st">"europe-north1-docker.pkg.dev/artifact-registry-5n/&lt;team&gt;-docker/automation/airflow/&lt;repository&gt;:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</span>,</span>
-<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        cmds<span class="op">=</span>[<span class="st">"python"</span>],</span>
-<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        arguments<span class="op">=</span>[<span class="st">"-u"</span>, <span class="st">"-c"</span>, <span class="st">"import src.functions.your_module; main()"</span>],</span>
-<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Pods don't inherit the Composer env vars that dapla-toolbelt-pseudo needs to authenticate.</span></span>
-<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        env_vars<span class="op">=</span>{k: os.environ.get(k, <span class="st">""</span>) <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"DAPLA_REGION"</span>, <span class="st">"PSEUDO_SERVICE_URL"</span>, <span class="st">"WHODAT_SERVICE_URL"</span>)},</span>
-<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        get_logs<span class="op">=</span><span class="va">True</span>,</span>
-<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        do_xcom_push<span class="op">=</span><span class="va">False</span>,</span>
-<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="im">import</span> os</span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow <span class="im">import</span> models</span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a><span class="im">from</span> airflow.providers.cncf.kubernetes.operators.pod <span class="im">import</span> KubernetesPodOperator</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a></span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a><span class="cf">with</span> models.DAG(</span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    dag_id<span class="op">=</span><span class="st">"example_custom_python_dag"</span>,</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    schedule<span class="op">=</span><span class="va">None</span>,</span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>    start_date<span class="op">=</span>datetime.datetime(<span class="dv">2024</span>, <span class="dv">1</span>, <span class="dv">1</span>),</span>
+<span id="cb5-10"><a href="#cb5-10" aria-hidden="true" tabindex="-1"></a>) <span class="im">as</span> dag:</span>
+<span id="cb5-11"><a href="#cb5-11" aria-hidden="true" tabindex="-1"></a>    KubernetesPodOperator(</span>
+<span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>        task_id<span class="op">=</span><span class="st">"run"</span>,</span>
+<span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>        namespace<span class="op">=</span><span class="st">"composer-user-workloads"</span>,</span>
+<span id="cb5-14"><a href="#cb5-14" aria-hidden="true" tabindex="-1"></a>        image<span class="op">=</span><span class="st">"europe-north1-docker.pkg.dev/artifact-registry-5n/&lt;team&gt;-docker/automation/airflow/&lt;repository&gt;:&lt;YYYY-MM-DD_HH-MM-SS&gt;"</span>,</span>
+<span id="cb5-15"><a href="#cb5-15" aria-hidden="true" tabindex="-1"></a>        cmds<span class="op">=</span>[<span class="st">"python"</span>],</span>
+<span id="cb5-16"><a href="#cb5-16" aria-hidden="true" tabindex="-1"></a>        arguments<span class="op">=</span>[<span class="st">"-u"</span>, <span class="st">"-c"</span>, <span class="st">"import src.functions.your_module; main()"</span>],</span>
+<span id="cb5-17"><a href="#cb5-17" aria-hidden="true" tabindex="-1"></a>        <span class="co"># Pods don't inherit the Composer env vars that dapla-toolbelt-pseudo needs to authenticate.</span></span>
+<span id="cb5-18"><a href="#cb5-18" aria-hidden="true" tabindex="-1"></a>        env_vars<span class="op">=</span>{k: os.environ.get(k, <span class="st">""</span>) <span class="cf">for</span> k <span class="kw">in</span> (<span class="st">"DAPLA_REGION"</span>, <span class="st">"PSEUDO_SERVICE_URL"</span>, <span class="st">"WHODAT_SERVICE_URL"</span>)},</span>
+<span id="cb5-19"><a href="#cb5-19" aria-hidden="true" tabindex="-1"></a>        get_logs<span class="op">=</span><span class="va">True</span>,</span>
+<span id="cb5-20"><a href="#cb5-20" aria-hidden="true" tabindex="-1"></a>        do_xcom_push<span class="op">=</span><span class="va">False</span>,</span>
+<span id="cb5-21"><a href="#cb5-21" aria-hidden="true" tabindex="-1"></a>    )</span></code></pre></div><button title="Kopier til utklippstavle" class="code-copy-button"><i class="bi"></i></button></div>
 </div>
 </section>
 <section id="alternativ-to-statistikkode-i-teamets-iac-repo" class="level4">
