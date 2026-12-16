@@ -749,7 +749,13 @@ ul.task-list li input[type="checkbox"] {
           <li class="sidebar-item">
   <div class="sidebar-item-container"> 
   <a href="../statistikkere/kudoc-data-entry-via-gui.html" class="sidebar-item-text sidebar-link">
- <span class="menu-text">Legge inn opplysninger via GUI</span></a>
+ <span class="menu-text">Registrere opplysninger via GUI</span></a>
+  </div>
+</li>
+          <li class="sidebar-item">
+  <div class="sidebar-item-container"> 
+  <a href="../statistikkere/kudoc-logging-and-versioning.html" class="sidebar-item-text sidebar-link">
+ <span class="menu-text">Aktivitetslogg og versjonering</span></a>
   </div>
 </li>
           <li class="sidebar-item">
@@ -879,14 +885,8 @@ ul.task-list li input[type="checkbox"] {
 </nav>
 <div id="quarto-sidebar-glass" class="quarto-sidebar-collapse-item" data-bs-toggle="collapse" data-bs-target=".quarto-sidebar-collapse-item"></div>
 <!-- margin-sidebar -->
-    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar">
-        <nav id="TOC" role="doc-toc" aria-labelledby="toc-title" class="toc-active">
-    <h2 id="toc-title">Innhold</h2>
-   
-  <ul>
-  <li><a href="#om-mvp-versjonen" id="toc-om-mvp-versjonen" class="nav-link active" data-scroll-target="#om-mvp-versjonen">Om MVP-versjonen</a></li>
-  </ul>
-<div class="toc-actions"><ul><li><a href="https://github.com/statisticsnorway/dapla-manual/edit/main/dapla-manual/statistikkere/kudoc.qmd" class="toc-action"><i class="bi bi-github"></i>Rediger siden</a></li><li><a href="https://github.com/statisticsnorway/dapla-manual/issues/new" class="toc-action"><i class="bi empty"></i>Rapporter feil</a></li><li><a href="https://github.com/statisticsnorway/dapla-manual/blob/main/dapla-manual/statistikkere/kudoc.qmd" class="toc-action"><i class="bi empty"></i>Vis kilde</a></li></ul></div></nav>
+    <div id="quarto-margin-sidebar" class="sidebar margin-sidebar zindex-bottom">
+        
     </div>
 <!-- main -->
 <main class="content" id="quarto-document-content" tabindex="-1">
@@ -905,7 +905,7 @@ ul.task-list li input[type="checkbox"] {
     <div>
     <div class="quarto-title-meta-heading">Sist endret</div>
     <div class="quarto-title-meta-contents">
-      <p class="date-modified">23.06.2026</p>
+      <p class="date-modified">07.12.2026</p>
     </div>
   </div>
     
@@ -917,20 +917,19 @@ ul.task-list li input[type="checkbox"] {
 
 
 <p><strong>KuDoc</strong> er SSBs metadatasystem for <strong>K</strong>ilde- og <strong>u</strong>tvalgsdokumentasjon. Formålet med registeret er å gi oversikt over hvilke eksterne datainnsamlinger og utvalgsplanlegginger SSB utfører, som igjen ligger til grunn for statistiske analyser eller undersøkelser.</p>
-<p>Man kan jobbe programmatisk med KuDoc fra Python ved å bruke <a href="../statistikkere/kudoc-client.html">kudoc-client</a>, eller integrere direkte mot <a href="../statistikkere/kudoc-api.html">REST APIet</a> fra eksterne systemer.</p>
-<section id="om-mvp-versjonen" class="level2">
-<h2 class="anchored" data-anchor-id="om-mvp-versjonen">Om MVP-versjonen</h2>
-<p>Dette er første gang at opplysninger om innsamlinger av data inn til SSB skal samles i et felles enhetlig system på tvers av avdelinger og innsamlingsmetoder. Det gjør at registeret må fylles inn med informasjon helt fra bunn. Av den grunn er systemet gjort tilgjengelig allerede i tidlig versjon: MVP (Minimum Viable Product). Formålet med dette er at aktuelle grupper av brukere kan begynne å fylle inn data om innsamlinger som de benytter seg av, så snart som mulig.</p>
-<p>I den nåværende systemversjonen gjelder følgende begrensninger:</p>
+<p>Dette er første gang opplysninger om datainnsamlinger til SSB samles i ett felles system på tvers av avdelinger og innsamlingsmetoder. Registeret må derfor bygges opp fra grunnen av. De første månedene må vi forvente at kun et begrenset utvalg av innsamlingene er registrert, men dekningen vil øke over tid – til systemet etter hvert favner alle de hundrevis av datainnsamlingene som SSB gjennomfører.</p>
+<p>Man kan jobbe programmatisk med KuDoc fra Python ved å bruke <a href="../statistikkere/kudoc-client.html">kudoc-client</a>, eller integrere direkte mot <a href="../statistikkere/kudoc-api.html">REST-APIet</a> fra eksterne systemer.</p>
+<p><strong><em>Merknad:</em></strong><br>
+Dagens versjon av systemet har enkelte tekniske og funksjonelle avgrensninger som kan bli endret senere:</p>
 <ul>
-<li>Opplysninger for utvalgsplan er kun implementert på et meget forenklet vis: gjennom en lenke til et dokument der utvalgsplan for innsamlingen er beskrevet. Senere vil utvalgte opplysninger for utvalgsplanlegging bli strukturert i egne felt.</li>
-<li>Kun tre typer av innsamlingsinstrumenter er inkludert for tiden: skjemainnrapporteringer via Altinn3, spørreundersøkelser for personer (vha. Blaise og/eller app), og innsamlinger vha. API.</li>
-<li>Det kan kun registreres én frekvens per innsamling (dette er det faktiske tilfellet for de aller fleste innsamlinger i SSB, så det er kun noen veldig få innsamlinger som evt. vil måtte vente med innregistrering på grunn av dette).</li>
-<li>Historikk-oversikt er ikke implementert.</li>
+<li><p><strong><em>Kun én frekvens per innsamling:</em></strong> &nbsp;Innsamlingsprosesser som tradisjonelt regnes som én innsamling, men som opererer med flere frekvenser, må registreres som separate innsamlinger i KuDoc.</p></li>
+<li><p><strong><em>Begrenset antall fristtyper:</em></strong> &nbsp;Foreløpig støttes kun to fristtyper som går igjen i alle innsamlinger:<br>
+– <em>Avtalt/kommunisert innrapporteringsfrist</em> &nbsp;&nbsp;og<br>
+– <em>Siste, endelig innrapporteringsfrist</em>.<br>
+Når det planlagte Respondentregisteret erstatter SFU og integreres mot metadataene i KuDoc, vil systemet utvides med flere fristtyper tilpasset ulike innsamlingsrutiner. Dette kan for eksempel være purrefrister (næringslivsundersøkelser), tidspunkt for forhåndsvarsel/påminnelser (personundersøkelser), eller andre rutinespesifikke frister.</p></li>
 </ul>
 
 
-</section>
 
 </main> <!-- /main -->
 <script id="quarto-html-after-body" type="application/javascript">
@@ -1429,7 +1428,7 @@ ul.task-list li input[type="checkbox"] {
 </div>   
     <div class="nav-footer-center">
 <p>Kom i gang med Dapla</p>
-<div class="toc-actions d-sm-block d-md-none"><ul><li><a href="https://github.com/statisticsnorway/dapla-manual/edit/main/dapla-manual/statistikkere/kudoc.qmd" class="toc-action"><i class="bi bi-github"></i>Rediger siden</a></li><li><a href="https://github.com/statisticsnorway/dapla-manual/issues/new" class="toc-action"><i class="bi empty"></i>Rapporter feil</a></li><li><a href="https://github.com/statisticsnorway/dapla-manual/blob/main/dapla-manual/statistikkere/kudoc.qmd" class="toc-action"><i class="bi empty"></i>Vis kilde</a></li></ul></div></div>
+<div class="toc-actions"><ul><li><a href="https://github.com/statisticsnorway/dapla-manual/edit/main/dapla-manual/statistikkere/kudoc.qmd" class="toc-action"><i class="bi bi-github"></i>Rediger siden</a></li><li><a href="https://github.com/statisticsnorway/dapla-manual/issues/new" class="toc-action"><i class="bi empty"></i>Rapporter feil</a></li><li><a href="https://github.com/statisticsnorway/dapla-manual/blob/main/dapla-manual/statistikkere/kudoc.qmd" class="toc-action"><i class="bi empty"></i>Vis kilde</a></li></ul></div></div>
     <div class="nav-footer-right">
       &nbsp;
     </div>
