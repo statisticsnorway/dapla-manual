@@ -1,20 +1,21 @@
 ---
 title: KuDoc
-date-modified: 06/23/2026
+date-modified: 12/07/2026
 lightbox: true
 ---
 
 **KuDoc** er SSBs metadatasystem for **K**ilde- og **u**tvalgsdokumentasjon. Formålet med registeret er å gi oversikt over hvilke eksterne datainnsamlinger og utvalgsplanlegginger SSB utfører, som igjen ligger til grunn for statistiske analyser eller undersøkelser.
 
-Man kan jobbe programmatisk med KuDoc fra Python ved å bruke [kudoc-client](./kudoc-client.qmd), eller integrere direkte mot [REST APIet](./kudoc-api.qmd) fra eksterne systemer.
+Dette er første gang opplysninger om datainnsamlinger til SSB samles i ett felles system på tvers av avdelinger og innsamlingsmetoder. Registeret må derfor bygges opp fra grunnen av. De første månedene må vi forvente at kun et begrenset utvalg av innsamlingene er registrert, men dekningen vil øke over tid – til systemet etter hvert favner alle de hundrevis av datainnsamlingene som SSB gjennomfører.
 
-## Om MVP-versjonen
+Man kan jobbe programmatisk med KuDoc fra Python ved å bruke [kudoc-client](./kudoc-client.qmd), eller integrere direkte mot [REST-APIet](./kudoc-api.qmd) fra eksterne systemer.
 
-Dette er første gang at opplysninger om innsamlinger av data inn til SSB skal samles i et felles enhetlig system på tvers av avdelinger og innsamlingsmetoder. Det gjør at registeret må fylles inn med informasjon helt fra bunn. Av den grunn er systemet gjort tilgjengelig allerede i tidlig versjon: MVP (Minimum Viable Product). Formålet med dette er at aktuelle grupper av brukere kan begynne å fylle inn data om innsamlinger som de benytter seg av, så snart som mulig.
+***Merknad:*** \
+Dagens versjon av systemet har enkelte tekniske og funksjonelle avgrensninger som kan bli endret senere:
 
-I den nåværende systemversjonen gjelder følgende begrensninger:
+- ***Kun én frekvens per innsamling:*** \ Innsamlingsprosesser som tradisjonelt regnes som én innsamling, men som opererer med flere frekvenser, må registreres som separate innsamlinger i KuDoc.
 
-- Opplysninger for utvalgsplan er kun implementert på et meget forenklet vis: gjennom en lenke til et dokument der utvalgsplan for innsamlingen er beskrevet. Senere vil utvalgte opplysninger for utvalgsplanlegging bli strukturert i egne felt.
-- Kun tre typer av innsamlingsinstrumenter er inkludert for tiden: skjemainnrapporteringer via Altinn3, spørreundersøkelser for personer (vha. Blaise og/eller app), og innsamlinger vha. API.
-- Det kan kun registreres én frekvens per innsamling (dette er det faktiske tilfellet for de aller fleste innsamlinger i SSB, så det er kun noen veldig få innsamlinger som evt. vil måtte vente med innregistrering på grunn av dette).
-- Historikk-oversikt er ikke implementert.
+- ***Begrenset antall fristtyper:*** \ Foreløpig støttes kun to fristtyper som går igjen i alle innsamlinger: \
+– *Avtalt/kommunisert innrapporteringsfrist* \ \ og \
+– *Siste, endelig innrapporteringsfrist*. \
+Når det planlagte Respondentregisteret erstatter SFU og integreres mot metadataene i KuDoc, vil systemet utvides med flere fristtyper tilpasset ulike innsamlingsrutiner. Dette kan for eksempel være purrefrister (næringslivsundersøkelser), tidspunkt for forhåndsvarsel/påminnelser (personundersøkelser), eller andre rutinespesifikke frister.

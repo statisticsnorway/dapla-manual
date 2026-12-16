@@ -1,29 +1,39 @@
 ---
 title: KuDoc datamodell
-date-modified: 06/23/2026
+date-modified: 12/15/2026
 lightbox: true
 ---
 
-I KuDoc er det foreløpig to sentrale konsepter: (data)**innsamling** og innsamlings**instrument**.
+I KuDoc skilles det mellom to sentrale begreper: data**innsamling** og innsamlings**instrument**.
 
-For en bestemt innsamling kan det bli tatt i bruk én eller flere instrumenter. Instrumentene brukt for en innsamling kan enten være av én og samme type – for eksempel to eller flere Altinn3-skjemaer (f.eks. et skjema for bedrifter og et annet for foretak) – eller det kan være forskjellige typer instrumenter brukt i én og samme innsamling – for eksempel Altinn3-skjema for de fleste foretak, pluss API-er for innhenting av data fra noen utvalgte, store foretak, som kan tilby en slik løsning.
+Én innsamling kan benytte ett eller flere instrumenter. Disse kan være:
 
-Informasjonselementer som inngår i KuDoc er delt i tre nivåer:
+- av samme type – for eksempel to eller flere Altinn3-skjemaer (f.eks. ett for bedrifter og ett for foretak)
+- av ulike typer – for eksempel Altinn3-skjema for de fleste opgavegivere, kombinert med direkte API-innhenting fra utvalgte, store foretak.
 
-1. Informasjonselementer som relaterer seg til **innsamlingen som helhet**.
-2. Opplysninger for instrument, der informasjonselementene er **felles for alle typer instrumenter** (altså: feltene er like / gjelder for alle instrumenter, uavhengig av instrumenttype – men ikke verdiene i de feltene: disse er egne for hvert enkelt instrument).
-3. Informasjonselementer for instrument som **bare er aktuelle for en bestemt instrumenttype** – f.eks. opplysninger om intervju-modus (CATI | CAPI | CAWI m.m.) som kun gjelder for instrumenter av type spørreskjema for personer, mens RA/RS-skjemanummer (jf. [Kodeliste for RA/RS-nummer (skjema)](https://www.ssb.no/klass/klassifikasjoner/916)) kun er relevant for innsamlinger vha. skjemaer i Altinn.
+Informasjonselementene (feltene) i KuDoc er strukturert i tre nivåer:
 
-De to første gruppene informasjonselementer (1 og 2) er beskrevet i underkapitlene [Innsamling](#innsamling) og hhv. [Instrument - alle typer](#instrument-alle-typer).
+1. ***Innsamlingsnivå:\ *** opplysninger som gjelder *innsamlingen som helhet*
+2. ***Instrumentnivå-felles:*** \ felter som gjelder for alle instrumenter, uavhengig av type (dvs.: *feltene* er like for alle instrumenter, uavhengig av instrumenttype – mens selve verdiene i de feltene registreres unikt for hvert instrument)
+3. ***Instrumentspesifikt nivå:*** \ felter som kun er relevante for en bestemt instrumenttype \
+Eksempler: Intervjumodus (CATI, CAPI, CAWI osv.) gjelder kun for personundersøkelser (p.t. vha. Blaise), mens RA/RS-skjemanummer kun er aktuelt for skjemaer i Altinn (jf. [Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes)).
+
+De tre nivågruppene med informasjonselementer (1, 2 og 3 ovenfor) står beskrevet i nærmere detalj i egne underkapitler – der Innsamling-nivået er fordelt på tre underkapitler Grunnleggende info / Avtaler / Utvalgsplan, til sammen: \
+[1A. Innsamling – grunnleggende informasjon](#a.-innsamling-grunnleggende-informasjon), \
+[1B. Innsamling – Avtaler](#b.-innsamling-avtaler), \
+[1C. Innsamling – Utvalgsplan](#c.-innsamling-utvalgsplan), \
+[2. Instrument (alle typer)](#instrument-alle-typer) \ og \
+[3. Instrument-spesifikke opplysninger](#instrument-spesifikke-opplysninger).
 
 Bruk av symboler:
 
-- [*Påkrevd for utkast*]{style="background-color:#ffd699;"} = informasjonselementet er obligatorisk i både status *Draft* og *Publisert*
+- [*Påkrevd for utkast*]{style="background-color:#ffd699;"} = informasjonselementet er obligatorisk i både status *Utkast* og *Publisert*
 - [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} = obligatorisk kun for status *Publisert*
 
-(for forklaring av status Draft vs. Publisert, se kapittel [Legge inn opplysninger](./kudoc-data-entry-via-gui.qmd))
+(for forklaring av status Utkast vs. Publisert, se kapittel [Registrere opplysninger via GUI](./kudoc-data-entry-via-gui.qmd))
 
-## Innsamling
+
+## 1A. Innsamling – grunnleggende informasjon
 
 ### Innsamlingsnummer
 
@@ -43,39 +53,38 @@ Hvis du blir tvungen til å dele en datainnsamling som du har ansvar for, i fler
 
 [*Påkrevd for utkast*]{style="background-color:#ffd699;"}
 
-Verdi i denne velges fra listen over tilgjengelige [Dapla-team](./hva-er-dapla-team.qmd) fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt). Valget blir styrende for hvilket team sin **kildebøtte** som data fra innsamlingen skal legges i.
+Verdi i denne velges fra listen over de eksisterende [Dapla-team](./hva-er-dapla-team.qmd) fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt). Valget blir styrende for hvilket team sin **kildebøtte** som data fra innsamlingen skal legges i.
 
 ### Grunngivende statistikkprodukt
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-Statistisk produkt (statistikk, indeks e.l.) som utgjør opprinnelig formål med å etablere innsamlingen. Gjerne det produktet som fremgår i et DM-dokument som knytter sammen en statistikk med innsamlingen (f.eks. vedtak om etablering av statistikk, e.a. i DM).
+Statistisk produkt (statistikk, indeks, analyse e.l.) som utgjør opprinnelig formål med å etablere innsamlingen. Gjerne det produktet som fremgår i et DM-dokument som knytter sammen en statistikk med innsamlingen (f.eks. vedtak om etablering av statistikk).
 
-Angis ved **kortnavn**, som velges fra liste fra Statistikkregisteret. Obligatorisk først ved *publisering* i KuDoc, og kun for innsamlinger med offisiell statistikk som formål (dvs. unntak for innsamlinger som merkes av som markedsoppdrag - jf. neste felt).
+Angis ved **kortnavn**, som velges fra liste fra Statistikkregisteret. Obligatorisk først ved *publisering* i KuDoc, og kun for innsamlinger med offisiell statistikk som formål (dvs. unntak for innsamlinger som ikke resulterer i noe statistisk produkt men kun utføres ifm. markedsoppdrag, forskning eller uttesting - se neste felt Oppdragstype).
 
-Med utgangspunkt i det angitte kortnavnet til statistikken, blir det hentet inn noen flere opplysninger fra Statistikkregisteret og vist i KuDoc, som: **fullt navn** til statistikkproduktet, og **statistikkansvarlig**(e) med **kontaktinfo**.
+Med utgangspunkt i det angitte kortnavnet, blir det fulle navnet til det statistiske produktet hentet inn fra Statistikkregisteret og vist i KuDoc.
 
 ### Oppdragstype
 
-To-valgs felt: **Offisiell statistikk** vs. **Markedsoppdrag/forskning/uttesting**. Den første verdien fordrer krav om at det må angis grunngivende statistikkprodukt (jf. forrige felt).
+Angir formålet for datainnsamlingen.
 
-### Lenke til utvalgsplan
-
-Url-adresse til der utvalgsplan for innsamlingen kan finnes (enten i en strukturert form eller kun som et tekstdokument).
+Valgbare verdier: Offisiell statistikk | Markedsoppdrag | Forskning | Uttesting \
+Valg av den første verdien: *Offisiell statistikk* fordrer krav om at det må angis grunngivende statistikkprodukt (jf. forrige felt).
 
 ### Leverandører av data
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-Liste med verdier fra [Kodeliste for SSB-datakilder](https://www.ssb.no/klass/klassifikasjoner/712). Angir konkrete kilder/leverandører - f.eks. NAV, Utdanningsdirektoratet, eller samlebegrep for SSBs egne utvalgsundersøkelser (–> kodeverdi 67).
+Liste med verdier fra [Kodeliste for SSB-datakilder](https://dataportal.ssb.no/classifications/712/codes). Angir konkrete kilder/leverandører - f.eks. NAV, Utdanningsdirektoratet, eller samlebegrep for SSBs egne utvalgsundersøkelser (–> kodeverdi 67).
 
-Verdier valgt i listen her på innsamlings-nivå, utgjør tillatte verdier for *Instrument-datakilde* på de enkelte instrumentene som er knyttet til innsamlingen (se neste avsnitt: [Instrument](#instrument-alle-typer)).
+Verdier valgt i listen her på innsamlings-nivå, utgjør tillatte verdier i feltet [Leverandør av data for instrumentet](#leverandør-av-data-for-instrumentet) på de enkelte instrumentene som er knyttet til innsamlingen.
 
 ### Enhetstyper for rapporteringsenheter
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-Liste med verdier fra [KLASS kodeliste for enhetstyper](https://www.ssb.no/klass/klassifikasjoner/702), dog begrenset til Foretak, Bedrift eller Person. Angir hvilke typer enheter som er rapporteringsenheter i innsamlingen.
+Liste med verdier fra [Klass Kodeliste for enhetstyper](https://dataportal.ssb.no/classifications/702/codes), dog begrenset til Foretak, Bedrift eller Person. Angir hvilke typer enheter som er rapporteringsenheter i innsamlingen.
 
 ### Særlige kategorier av data
 
@@ -85,7 +94,7 @@ Avkryssingsboks for å angi om innsamlingen inkluderer særlige kategorier av pe
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-Frekvensen som data samles inn med og kontrolleres for at alle enheter har rapportert. Velges fra liste med følgende verdier: Engangs | Hvert 10. år | Hvert 5. år | Hvert 4. år | Hvert 3. år | Hvert 2. år | Årlig | Halvårlig | Kvartalsvis | Termin (= hverannen mnd.) | Månedlig | Ukentlig.
+Frekvensen som data samles inn med og kontrolleres for at alle enheter har rapportert. Velges fra liste med følgende verdier: Engangs | Hvert 10. år | Hvert 5. år | Hvert 4. år | Hvert 3. år | Hvert 2. år | Årlig | Halvårlig | Kvartalsvis | Hver annen mnd. | Månedlig | Ukentlig.
 
 ### Oppstarts-/initieringsdato for innsamling
 
@@ -101,27 +110,92 @@ Frist for innlevering, angitt i *antall dager etter oppstartsdato* (nb. forståt
 
 ### Siste, endelig innrapporteringsfrist
 
-Siste, endelige frist for innlevering *i antall dager etter oppstartsdato*, før man må gå over til produksjonsfaser (inkludert purringer og utvidede frister).
+Siste, endelig frist for innlevering *i antall dager etter oppstartsdato*, før man må gå over til produksjonsfaser (inkludert purringer og utvidede frister). Dette er ment som en *SSB-intern frist*, ikke en som man nødvendigvis benytter direkte i administrasjon og kommunikasjon mot dataleverandører. Dette er frist når man må "låse datasettet" om man vil rekke å gjennomføre de nødvendige produksjonsstegene i tide for planlagt publisering.
 
-## Instrument (alle typer)
+T.o. Etter hvert vil flere frist-felter komme til, tilpasset de forskjellige regler og rutiner som gjelder for forskjellige typer innsamlinger (som. f.eks. for *påminnelser* ved personundersøkelser; el. for *purringer*, *vedtak om tvangsmulkt*, m.m. for næringsundersøkelser; og evt. enda andre typer frister som vil naturlig høre sammen med innhenting av data fra administrative registre; osv.). Men i den første versjonen av KuDoc, ble det valgt å begrense til de to typer frister som synes felles for alle slags innsamlinger i SSB.
+
+
+## 1B. Innsamling – Avtaler
+
+Her kan du legge inn lenker til relevante interne og eksterne avtaler for rask tilgang. På sikt vil disse også kunne hentes automatisk via Statistikkregisteret. \ 
+Du kan også registrere informasjon dersom datainnsamlingen er forankret i vedtak eller hjemler utenfor SSB.
+
+### Dokumenttype
+
+Valgbare verdier: \
+Leveranseavtale | Samarbeidsavtale | Annet (avtale) | Annet (eksternt vedtak/hjemmel)
+
+### URL til dokumentet
+
+Lenke (url-adresse) til dokumentet i forrige feltet.
+
+Flere dokumenter kan føres opp, ved å legge til flere par med opplysninger Dokumenttype + URL.
+
+
+## 1C. Innsamling – Utvalgsplan
+
+### Målpopulasjon
+
+Populasjon som man ønsker å beskrive vha. sitt statistiske produkt. \
+Angis som fritekst (eksempler:  ‘Personer bosatt i Norge mellom 18 og 74 år i 2024’,  ‘Industribedrifter som var aktive i 2025’,  ‘Alle eiendommer i Norge i 2026’)
+
+### Enhetstyper for observasjonsenheter
+
+Én eller flere verdier fra [Kodeliste for enhetstyper](https://dataportal.ssb.no/classifications/702/codes)
+
+### Register som utvalget hentes fra
+
+Valgbare verdier p.t.: Freg | BoF | SSB-Matrikkelen | populasjon kommer ifra det mottatte datasettet
+
+### Fulltelling eller utvalg?
+
+### Størrelse på utvalget
+
+... eller populasjonen - hvis fulltelling. Kan angis som en omtrentlig eller nøyaktig verdi.
+
+### Trekkeenhet
+
+### Brukes stratifisering?
+
+### Startifiseringsvariabler
+
+Verdier velges fra en preselektert del-liste (variant) av [Kodeliste for enhetstyper](https://dataportal.ssb.no/classifications/702/codes)
+
+### Trekkemetode
+
+Valgbare verdier: Enkelt tilfeldig | PPS
+
+
+
+## 2. Instrument (alle typer)
 
 ### Instrumenttype
 
-[*Påkrevd for utkast*]{style="background-color:#ffd699;"}
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-I nåværende versjon er det implementert tre valgmuligheter: **Spørreundersøkelse for personer** (vha. Blaise, web og/el. app) | **Skjema i Altinn** | **API**.
+I nåværende versjon er det implementert fem valgmuligheter: **Spørreundersøkelse for personer** (vha. Blaise, web og/el. app) | **Altinn** | **API** | **Filtransfer vha. SFTP** (dvs. for tiden: MOVEit) | **Webscraping** (enten maskinell eller manuelt)
+
+### Navn på innsamlingsinstrumentet
+
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
+
+Selvvalgt fritekst. Brukes til å lett skille mellom eventuelle flere instrumenter av samme type i oversikten i KuDoc; vil også benyttes senere i Respondentregisteret, som vil være integrert mot KuDoc.
 
 ### Leverandør av data for instrumentet
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
-En enkeltverdi fra [Kodeliste for SSB-datakilder](https://www.ssb.no/klass/klassifikasjoner/712). Valgbare verdier her er bestemt av verdier lagt inn i tilsvarende felt på Innsamling-nivået (jf. [Leverandører av data](#Leverandører-av-data) i forrige avsnitt).
+En enkeltverdi fra [Kodeliste for SSB-datakilder](https://dataportal.ssb.no/classifications/712/codes). Valgbare verdier her er bestemt av verdier lagt inn i tilsvarende felt på Innsamling-nivået (jf. [Leverandører av data](#Leverandører-av-data) i forrige avsnitt).
 
 ### Mottaksfrekvens
 
 [*Påkrevd ved publisering*]{style="background-color:#cce5ff;"}
 
 Hvor ofte hentes/mottas data vha. dette instrumentet. Verdier som kan velges er de samme som i feltet [Innkvitteringsfrekvens](#innkvitteringsfrekvens) for innsamling, og i tillegg: ... | Daglig | Kontinuerlig (dvs. strømming) | Etter behov ("ad hoc").
+
+### Gyldighetsperiode for instrumentet
+
+Gyldig-fra dato + Gyldig-til dato
 
 ### Ekstern kontaktperson (navn)
 
@@ -133,8 +207,115 @@ E-post adresse til kontaktpersonen hos leverandøren av data.
 
 ### Intern kontaktperson (navn)
 
-Velges fra listen over team-medlemmer i Dapla-teamet som ble angitt på Innsamling-nivå (jf. [Mottakende Dapla-team](#Mottakende-Dapla-team)). For den valgte personen blir også e-post adresse vist, avlest fra Dapla Ctrl.
+Velges fra listen over team-medlemmer i Dapla-teamet som ble angitt på Innsamling-nivå (jf. [Mottakende Dapla-team](#mottakende-dapla-team)). For den valgte personen blir også e-post adresse vist, avlest fra Dapla Ctrl.
 
-### Produktkode evt. arbeidsordre
 
-Produktkode/arbeidsordre knyttet til innsamlingen (enten for innsamlingen som helhet, eller spesifikt for den innsamling-delen som utføres vha. det aktuelle instrumentet). Kan angis enten med 5 siffer dvs. kun prosjekt-/produktkode, eller med 7 siffer dvs. inkludert også sifre for fullstendig arbeidsordre.
+## 3. Instrument-spesifikke opplysninger
+
+### Altinn-instrument
+
+#### Skjema-ID
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Velges fra [Klass Kodeliste for RA/RS-nummer (skjema)](https://dataportal.ssb.no/classifications/916/codes) \
+Det velges på Nivå 1 av kodelisten, dvs. bare et 4-sifret nummer for skjemaet, uten undervarianter RA/RS/...  Hvilke varianter av skjema som er tilgjengelige for bruk for respondenter (tsv. Nivå 2 i kodelisten), blir avlest automatisk fra Klass.
+
+#### Forhåndsutfylles dette skjemaet?
+
+### Blaise-instrument
+
+Instrumentet er kalt 'Blaise' for korthet, i både GUI'et og KuDoc-kildekoden ellers – men det er ment å brukes generelt for **Spørreundersøkelser for personer**, ikke nødvendigvis bare utført vha. Blaise men også via web eller vha. app.
+
+#### Prosjektnavn-forkortelse/kode
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Produktkode evt. arbeidsordre knyttet til innsamlingen (enten for innsamlingen som helhet, eller spesifikt for den innsamling-delen som utføres vha. det aktuelle instrumentet). Kan angis enten med 5 siffer dvs. kun prosjekt-/produktkode, eller med 7 siffer dvs. inkludert også sifre for fullstendig arbeidsordre.
+
+#### Undersøkelsestype
+
+Valgbare verdier: Panel | Tverrsnitt
+
+#### Intervjumodus
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Flervalgsliste med mulige verdier: CAPI | CATI | CAWI | PAPI | Web | App
+
+### API-instrument
+
+#### API-navn
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Navnet API-et er kjent under.
+
+#### Beskrivelse
+
+Kort beskrivelse av API-et som brukes for innsamlingen \
+
+#### API URL
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+URL (minst én - kan angis flere) til API-et el. API-er som brukes for innsamlingen \
+
+Det ovennevnte feltet (samt de to påfølgende: OpenAPI-spec URL og Kildebøtte, og ett til felt: Maskinporten klient-ID), finnes dobbelt: ett for prod-miljø og ett for test-miljø.\
+Det som er påkrevd ved publisering er at minst én skal bli utfylt: API-URL for prod-miljø eller/og API-URL for testmiljø.
+
+#### OpenAPI spec URL
+
+Lenke til OpenAPI-spesifikasjonen.
+
+#### Kildebøtte
+
+... for hhv. test- og prod-miljø.
+
+#### Autentiseringstype
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Hvordan kudoc-klienten logger inn. \
+Valgbare verdier: Maskinporten | OAuth 2.0 | API-nøkkel | Brukernavn og passord| Ingen autentisering
+
+Hvis [Maskinporten](./dapla-ctrl.qmd#maskinporten) velges som autentiseringstype, får man da opp i tillegg felt for *Maskinporten klient-ID*.
+
+#### Git-repo URL
+
+Adresse til Git-repo som inneholder kildekoden for API-integrasjonen.
+
+#### Dataformat
+
+Formatet dataene hentes i fra API-et. \
+Valgbare verdier: JSON | XML | CSV | Parquet
+
+#### Datafangstløsning
+
+Hvis datafangsttjeneste [Data-collector](./dapla-ctrl.qmd#data-collector) benyttes, kan denne informasjonen velges i dette feltet.
+
+#### Team som eier datafangstløsning
+
+Velges fra listen over Dapla-team i SSB, som blir hentet fra [Dapla Ctrl](./dapla-ctrl.qmd#teamoversikt).
+
+
+### SFTP-instrument
+
+#### Filnavn
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Navn på filen som leveres.
+
+#### Filformat
+
+Forventet filformat (CSV, XML, JSON, Excel, Parquet, annet).
+
+#### Filstørrelse
+
+Omtrentlig filstørrelse.
+
+#### Målsti
+
+Katalogen filen legges i før den overføres til skyen med Transfer-tjenesten.
+
+#### Annen kildebøtte
+
+Benyttes når transferjobben skal levere til en bøtte utenfor ens eget Dapla-team.
+
+
+### Webscraping-instrument
+
+#### Kilde-URL
+[*Påkrevd ved publisering*]{style="background-color:#cce5ff;"} \
+Liste over adresser til nettsider som data høstes fra.
+
+#### Git-repo URL
+
+Adresse til Git-repo som inneholder kildekoden for dataskraping-programmet.
