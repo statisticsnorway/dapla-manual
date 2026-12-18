@@ -1,6 +1,6 @@
 ---
 title: Editeringsrammeverket
-date-modified: 12/11/2025
+date-modified: 10/12/2026
 lightbox: true
 ---
 
@@ -8,7 +8,7 @@ lightbox: true
 
 Editeringsrammeverket er et Python-bibliotek som hjelper deg med å lage en editeringsapplikasjon for å se gjennom dataene dine og hvis nødvendig korrigere feilaktige verdier. Rammeverket er utviklet i SSB.
 
-Målet er at rammeverket skal være fleksibelt *og* gjenbrukbart. Det vi kaller *variabelvelgeren* er en sentral del av rammeverket. Kort fortalt koordinerer den skjermbildene i applikasjonen og sørger for at alt henger sammen.
+Biblioteket er fleksibelt *og* gjenbrukbart. Apper bygd med pakken er utvidbare, 
 
 Rammeverket krever noe montering. Dette er grunnen til at det heter Editeringsrammeverk og ikke Editeringsløsning.
 
@@ -24,140 +24,65 @@ Man må følge et standard oppsett for hvordan koden kan struktureres. Se [contr
 
 Disse prinsippene bidrar til å redusere personavhengighet og samle mest mulig vedlikeholdsarbeid på ett sted. I tillegg kan en felles struktur gjøre det enklere å lære av hverandre og utvide med mer felles funksjonalitet.
 
-Rammeverket er *ikke* låst til en spesifikk lagringsteknologi eller datastruktur: Så lenge du kan få dataene dine inn i en pandas dataframe kan du bruke rammeverket.
-
-Men *noen* moduler forutsetter foreløpig en spesifikk datastruktur lagret i [eimerdb](https://github.com/statisticsnorway/ssb-eimerdb).
+Rammeverket er *ikke* låst til en spesifikk lagringsteknologi eller datastruktur, det er bare en måte å visualisere og jobbe med dataene dine i et grensesnitt.
 
 ## Hva trenger jeg å kunne?
-Du må ha litt python kompetanse, men hvor komfortabel du må være med python avhenger av hvor kompliserte behov du har.
+
+Du må ha litt python kompetanse, men hvor komfortabel du må være med python avhenger av hvor kompliserte behov du har og hvor mye tilpasninger du vil gjøre.
 
 Grovt sett kan kompetansekravet deles i tre nivåer.
 
 *Nivå 1:* Gjenbruk av ferdigbygde moduler er tilstrekkelig.
 *Nivå 2:* Noen skreddersydde tabeller, figurer eller skjermbilder kreves.
-*Nivå 3:* Du har behov for skreddersydd funksjonalitet og egne moduler.
+*Nivå 3:* Du har behov for egne moduler laget fullstendig fra bunnen.
 
 Kompleksiteten reduseres om du:
 
-- kan bruke eimerdb for å lagre dataene dine.
+- kan bruke eksisterende [datamodeller]() for å lagre dataene dine.
+- kan gjenbruke eksisterende moduler.
 - har enkle data:
     - få variabler
     - flat struktur
     - ingen repeterende verdier (hver variabel kun forekommer 1 gang for hver observasjon)
-- kan følge anbefalt datastruktur.
-- kan gjenbruke eksisterende moduler.
 
 Kompleksitet økes om:
 
+- datene har flere nivåer (også kjent som hierarki).
+- dataene har kompliserte/sammensatte sammenhenger mellom variabler.
+- du har behov for skreddersydde moduler
 - samme variabel kan ha mellom 0 og uendelig antall verdier for samme enhet
     - Eks. en bedrift kan ha gjort 0 eller mange investeringer og rapporterer opplysninger for hver enkelt investering, som skal behandles enkeltvis.
-- datene har flere nivåer.
-- dataene har kompliserte/sammensatte sammenhenger mellom variabler.
-- du har behov for skreddersydde og sammensatte moduler
 
-## Hvordan kan jeg ta det i bruk?
+## Hvordan kan jeg ta det i bruk? Hvor er dokumentasjonen?
 
-Det er noen forutsetninger før du kan sette igang med rammeverket. Det viktigste er at du må forberede dataene dine slik at de er klare for editering: altså at maskinelle/automatiske rettinger skal være gjort og dataene er strukturert på en måte som gjør at det er lett å bearbeide.
+Det er noen forutsetninger før du kan sette igang med rammeverket. Det viktigste er at du må forberede dataene dine slik at de er klare for appen: altså at maskinelle/automatiske rettinger skal være gjort og dataene er strukturert på en måte som gjør at det er lett å jobbe med.
 
-Eksempelkoden viser hvordan man tar i bruk rammeverket for å editere en dataframe. Begynn med å installere pakken `ssb-dash-framework` og eventuelle andre pakker som mangler. Kodeeksemplene nedenfor er også tilgjengelig som en egen notebook: [editering_demo.ipynb](../notebooks/editeringsrammeverk/editering_demo.ipynb).
+Se gjerne på [veiledninger (guides)](https://github.com/statisticsnorway/ssb-dash-framework/tree/main/docs), [demoer](https://github.com/statisticsnorway/ssb-dash-framework/tree/main/demo) og annen dokumentasjon som ligger i 'docs' mappen og på [pakkens hjemmeside](https://statisticsnorway.github.io/ssb-dash-framework/)
 
-### Importer pakker
-```{.python }
-import os
-import pandas as pd
-from ssb_dash_framework import ParquetEditor
-from ssb_dash_framework import ParquetEditorChangelog
-from ssb_dash_framework import FigureDisplayWindow
-from ssb_dash_framework import apply_edits
-from ssb_dash_framework import app_setup
-from ssb_dash_framework import main_layout
-from ssb_dash_framework import set_variables
-import plotly.express as px
-```
+Merk at alle demoene kan kjøres hvis du kloner repoet, da kan du prøve ut eksempler på hvordan apper fungerer og noe av funksjonaliteten pakken tilbyr.
 
-### Definer filstier og id_variabler
+Hvis du vil teste hvordan det er å lage en editeringsapplikasjon så kan følge veiledningene, de tar deg gjennom prosessen fra start til slutt.
 
-```{.python}
-file_path_test = '/buckets/produkt/editering-eksempel/inndata/test_p2024_v1.parquet'
-file_path_test_edited = '/buckets/produkt/editering-eksempel/klargjorte-data/test_editert_p2024_v1.parquet'
-id_variabler = ['orgnr','aar']
-```
+::: {.callout-tip collapse="true"}
+### Skal du jobbe med Altinn3 data?
 
-### Kjør app
+Se på *Altinn3 på Dapla startpakke*, mye er ferdig tilrettelagt for deg!
+:::
 
-#### App setup
+## Er det ferdig?
 
-```{.python}
-port = 8070
-service_prefix = os.getenv("JUPYTERHUB_SERVICE_PREFIX", "/")
-domain = os.getenv("JUPYTERHUB_HTTP_REFERER", None)
-app = app_setup(port, service_prefix, "darkly", logging_level="debug")
-```
+Editeringsrammeverket er klart til at det kan tas i bruk og det er fleksibelt nok til å være nyttig for mange som skal legge over statistikken sin til Dapla med et behov for editering og/eller dashbord funksjonalitet.
 
-#### Definer tabeller
-
-```{.python}
-set_variables(id_variabler)
-
-parquet_editor = ParquetEditor(
-    id_vars=id_variabler,
-    data_source=file_path_test,
-    output=id_variabler,
-    output_varselector_name=id_variabler,
-    statistics_name="editering_test"
-)
-
-parquet_changelog = ParquetEditorChangelog(
-    id_vars=id_variabler,
-    file_path=file_path_test,
-)
-
-tab_list = [parquet_editor, parquet_changelog]
-
-window_list = []
-
-app.layout = main_layout(window_list, tab_list)
-
-if __name__ == "__main__":
-    app.run(debug=False, port=port, jupyter_server_url=domain, jupyter_mode="tab")
-```
-
-### Lagre endringene
-```{.python}
-from ssb_dash_framework import export_from_parqueteditor
-export_from_parqueteditor(file_path_test, file_path_test_edited)
-```
-
-## Hvor er dokumentasjonen?
-
-Nedenfor er en oversikt over dokumentasjonen for Editeringsrammeverket. Det er strukturert slik at dokumentasjon som er tett knyttet til selve koden er i repoet, mens dokumentasjon om hvordan du tilrettelegger data o.l. er på Confluence.
-
-For konkret bruk av biblioteket og koden er det best å se på dokumentasjonen i repoet og i koden, enten ved å se på [denne siden](https://statisticsnorway.github.io/ssb-dash-framework/) eller se direkte i repoet [github repoet](https://github.com/statisticsnorway/ssb-dash-framework/tree/main). Hvis du sjekker i repoet, ta gjerne en tur innom docs/ mappen.
-
-Vi har demoer som du kan se på, og som kan kjøres med dapla-felles tilgangen i Dapla Lab. Du kan finne demoene [her](https://github.com/statisticsnorway/demo-ssb-dash-framework.git).
-
-Hvis du vil teste hvordan det er å lage en editeringsapplikasjon så kan du bruke de samme dataene som demoene bruker.
-
-Vi har skrevet en veiledning for hvordan du kan tilpasse Altinn 3 data til å passe editeringsrammeverket [som du kan se på Confluence](https://statistics-norway.atlassian.net/wiki/spaces/EFUFND/pages/4679434501/Tilpasse+altinn3+data+til+editering+-srammeverket+-+veiledning+under+arbeid).
-
-- Noen moduler forutsetter at dataene dine er i eimerdb og følger foreslått datastruktur.
-- Om du ikke har en Altinn 3 undersøkelse kan veiledningen fortsatt være nyttig for å se en foreslått struktur på dataene.
-- Strukturen på dataene kan følges uavhengig av om du har dataene dine i parquet filer, eimerdb eller andre lagringsteknologier.
-
-## Er Editeringsrammeverket ferdig?
-
-Vi mener at Editeringsrammeverket er klart til at det kan tas i bruk og at det er fleksibelt nok til å være nyttig for mange som skal legge over statistikken sin til Dapla.
-
-Vi mener også at strukturen vi har lagt opp til gjør det mulig å utvide funksjonalitet, lage egne moduler, skreddersy og tilpasse i stor nok grad til at de aller fleste kan tilpasse det til egne behov.
+Strukturen vi har lagt opp til gjør det mulig å utvide funksjonalitet, lage egne moduler, skreddersy og tilpasse i stor nok grad til at alle kan tilpasse det til egne behov.
 - Det kan kreve litt ekstra innsats, men det vil kreve mer innsats å starte fra ingenting enn å starte fra rammeverket.
-- Om ny funksjonalitet legges til i rammeverket vil du ha lettere for å gjenbruke om du allerede har tilpasset deg kodestrukturen i editeringsrammeverket.
+- Om ny funksjonalitet legges til i rammeverket vil du ha lettere for å gjenbruke om du allerede har tilpasset deg kodestrukturen i editeringsrammeverket. Over tid vil pakken få mer ferdiglagd funksjonalitet som lett kan tas i bruk av flere.
 
-Samtidig kan vi nok aldri si at rammeverket er ferdig. Det vil alltid være muligheter til å utvide, lage ny funksjonalitet, nye moduler og rom for forbedring. Behov kan forandre seg over tid, nye kan dukke opp og gamle behov kan bli irrelevante.
+Samtidig kan vi nok aldri si at rammeverket er ferdig. Det vil alltid være muligheter til å utvide, lage ny funksjonalitet, nye moduler og rom for forbedringer. Behov kan forandre seg over tid, nye kan dukke opp og gamle behov kan bli irrelevante.
 
-Hvis du ønsker å bidra ønskes det velkommen, enten om det er å fikse på dokumentasjonen eller lage hele moduler.
+Hvis du ønsker å bidra ønskes det velkommen, enten om det er å si ifra at dokumentasjonen er for dårlig eller du vil lage hele moduler.
 
 ## Hvor kan jeg få hjelp?
 
 Det er supert om du stiller spørsmål og deler erfaringer eller tips på [Viva kanalen vår](https://engage.cloud.microsoft/main/org/ssb.no/groups/eyJfdHlwZSI6Ikdyb3VwIiwiaWQiOiIyMjY1MzI4NjgwOTYifQ).
 
-For hjelp kan du også kontakte støtteteamene.
+For hjelp kan du også kontakte støtteteamene eller tech coach.
