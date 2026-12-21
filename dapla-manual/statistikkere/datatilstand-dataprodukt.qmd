@@ -1,0 +1,62 @@
+---
+title: Datatilstander og dataprodukter
+date-modified: 2026-12-21
+lightbox: true
+---
+
+For at systemene våre skal fungere sømløst, bruker vi et felles skille mellom **dataprodukt**, **datasett** og **filer**, samt fem definerte **datatilstander** som viser hvor langt dataene har kommet i produksjonsløpet.
+
+## Tre begreper vi må skille fra hverandre
+
+* **Dataprodukt:** En avgrenset samling av ett eller flere tidy datasett som forvaltes av et bestemt Dapla-team, er produsert for et felles formål, og er klargjort i stabile datatilstander for bruk eller deling utenfor eget team (for eksempel til andre team i SSB, forskning, oppdrag eller microdata.no). Statistikkprodukt er en underkategori av dataprodukter som er registrert i Statistikkregisteret og inngår i offisiell statistikk på ssb.no..
+* **Datasett:** En navngitt og sammenhengende tidy datamengde i en bestemt datatilstand som har den samme logiske strukturen over tid. Ett datasett finnes typisk for flere perioder (for eksempel måned etter måned eller år etter år) og i ulike versjoner etter hvert som dataene korrigeres, reberegnes eller oppdateres. I praksis lagres hver periode og versjon som én eller flere fysiske Parquet-filer – men det er selve datasettet (med sitt navn og sine variabler) vi dokumenterer i metadatasystemene.
+* **Fil:** Den fysiske Parquet-filen som er lagret i en bøtte på Dapla, ofte splittet per periode (for eksempel én fil per måned, kvartal eller år).
+
+::: {.callout-note}
+## Kortnavn på dataprodukt vs. statistikkprodukt
+* **Statistikkprodukter** får tildelt et unikt kortnavn fra Statistikkregisteret (f.eks. `kpi`, `reise`, `ledstill`).
+* **Andre dataprodukter** får et selvvalgt kortnavn fra teamet med endelsen **`_data`** når de lagres i produktbøtta (f.eks. `nudb_data`, `ameld_data`).
+:::
+
+## De fem datatilstandene
+
+I SSB skiller vi mellom fem datatilstander, basert på [Datatilstander SSB – 3. utgave](https://www.ssb.no/teknologi-og-innovasjon/metoder-og-dokumentasjon/datatilstander-ssb-3.utgave/_/attachment/inline/411ebf27-1ce3-42d3-a52e-47fd8d0af188:706ed5ec7279bbea5801a2a27bdc9e8a015280dd/NOT2026-04.pdf).
+
+Kravene til de stabile datatilstandene gjelder generelt for alle dataprodukter – uansett om dataene bare brukes internt i teamet eller deles med andre. Det er kun **klargjorte data** som er obligatorisk for alle:
+
+* **Klargjorte data** er alltid obligatorisk.
+* **Kildedata** er obligatorisk hvis teamet har egen datafangst.
+* **Utdata** er obligatorisk hvis man publiserer i Statistikkbanken.
+* **Inndata** og **statistikk** er valgfrie.
+* For team som kun henter inn klargjorte data fra andre team og videredeler disse, er **kun klargjorte data** obligatorisk.
+
+Tabellen under viser hvor dataene lagres, og hvilke krav som gjelder i hver tilstand:
+
+| Datatilstand | Obligatorisk? | Bøtte i standardprosjektet | Navnestandard? | «Tidy»-krav? | Minimum metadata |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| **Kildedata** | Ved egen datafangst | `ssb-<teamnavn>-data-kilde-prod` | Nei | Nei | Informasjon mottatt fra dataeier (område, tid, eier). |
+| **Inndata** | Valgfri | `ssb-<teamnavn>-data-produkt-prod` | Ja | Anbefalt | Automatisk høstet fra filnavn og Parquet-fil. |
+| **Klargjorte data** | **Ja (alltid)** | `ssb-<teamnavn>-data-produkt-prod` | Ja | **Ja** | Datasett- og variabelnivå (Vardef / Klass for kategoriske variabler). |
+| **Statistikk** | Valgfri | `ssb-<teamnavn>-data-produkt-prod` | Ja | **Ja** | Samme som klargjorte data + metode og kode. |
+| **Utdata** | Ved publisering i Statistikkbanken | `ssb-<teamnavn>-data-produkt-prod` | Ja | **Ja** | Samme som statistikk (konfidensialitet er ivaretatt). |
+
+: Oversikt over datatilstander, lagringssted og krav {#tbl-datatilstander .striped}
+
+## Kort beskrivelse av hver tilstand
+
+### Kildedata *(obligatorisk ved egen datafangst)*
+Data lagret slik de ble levert til SSB fra dataeier (for eksempel grunndata, transaksjonsdata, administrative data eller rapporter). Fordi kildedata kommer i mange ulike formater og sjelden deles mellom team, er de unntatt fra kravene til navnestandard, «tidy» struktur og full variabeldokumentasjon.
+
+### Inndata *(valgfri)*
+Kildedata som er konvertert til SSBs standard lagringsformat (Parquet med UTF-8), eller klargjorte data/statistikk hentet inn fra andre team.
+
+### Klargjorte data *(alltid obligatorisk)*
+Inndata der variabler er beregnet gjennom utregninger og koblinger, og der nøyaktigheten er forbedret (for eksempel ved editering eller imputering). Dataene inneholder som regel enkeltobservasjoner (ikke aggregert). Enhver endring skal være sporbar og dokumentert.
+
+For team som kun henter inn klargjorte data fra andre team og videredeler dem, er **klargjorte data** den eneste obligatoriske datatilstanden.
+
+### Statistikk *(valgfri)*
+Tallfestede opplysninger om en gruppe eller et fenomen (jf. statistikkloven § 3a) – ofte aggregerte data, estimerte størrelser, indekser eller sesongjusterte tall. Statistikk kan inneholde konfidensielle data som ikke publiseres eksternt, men som deles internt som inndata til andre statistikker.
+
+### Utdata *(obligatorisk ved publisering i Statistikkbanken)*
+Statistikk der kravene til konfidensialitet er ivaretatt, og som er klar til publisering (for eksempel statistikkbanktabeller, tabelloppdrag eller internasjonal rapportering).

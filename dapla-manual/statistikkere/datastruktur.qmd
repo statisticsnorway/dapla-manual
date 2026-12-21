@@ -1,0 +1,76 @@
+---
+title: Datastruktur i SSB
+date-modified: 2026-12-21
+lightbox: true
+---
+
+I statistikkproduksjonen oppstår det ofte behov for å omforme data til brede tabeller («wide format») underveis – for eksempel for å forenkle spesifikke beregninger, kjøre eldre skript eller samle ulike utfall på samme individlinje. Det er helt fint i interne arbeidssteg.
+
+I de **stabile datatilstandene** skal derimot alle datasett være strukturert etter prinsippet om **«tidy» data** – uansett om dataene bare brukes internt i teamet eller deles med andre. Dette er en direkte forutsetning for at metadatasystemene våre (**Klass**, **Vardef** og **Datadoc**) og **SSB Dataportal** skal fungere automatisk.
+
+## De tre reglene for «tidy» data
+
+En tabell er «tidy» når den følger tre enkle regler:
+
+1. **Hver variabel danner en kolonne** – hver kolonne inneholder verdier som måler samme egenskap eller fenomen.
+2. **Hver observasjon danner en rad** – hver rad representerer en unik enhet (for eksempel en person, et foretak eller en hendelse).
+3. **Hver type observasjonsenhet danner en tabell**.
+
+I praksis betyr dette at **kodeverdier og dimensjoner skal ligge som verdier i radene – ikke bakt inn i kolonnenavnene**.
+
+## Eksempel: Bred tabell vs. «tidy» tabell
+
+Tenk deg et datasett for gjennomføring i videregående opplæring der du vil registrere når en elev har avsluttet et trinn og med hvilken status.
+
+### ❌ Ikke «tidy» (Bredt format – unngå dette)
+
+Her er både **trinn** (`vg1`, `vg2`) og **status** (`bestatt`, `ub`) bakt inn i kolonnenavnene:
+
+| elev_id | dato_avsl_vg1_bestatt | dato_avsl_vg1_ub | dato_avsl_vg2_ub |
+| :--- | :--- | :--- | :--- |
+| 1001 | 2021-06-01 | null | 2022-06-20 |
+| 1002 | null | 2021-06-18 | null |
+
+*Problemet:* Når flere målinger som inntreffer på ulike tidspunkter legges side om side på samme rad, blir koblingen mellom dato og hendelse bare lesbar ut fra kolonnenavnet[cite: 3]. Tabellen fylles med tomme felter (`null`), og hver gang det oppstår et nytt trinn eller en ny fullføringskategori, må tabellen utvides med stadig nye datokolonner og nye variabeloppskrifter i Vardef[cite: 3, 10].
+
+### ✅ «Tidy» format (Standard)
+
+Her skilles **dimensjoner** (`trinn`, `status`) og **hendelsedato** ut som egne, gjenbrukbare kolonner, med én rad per hendelse:
+
+| elev_id | trinn | status | hendelse_dato |
+| :--- | :--- | :--- | :--- |
+| 1001 | Vg1 | Fullført og bestått | 2021-06-18 |
+| 1001 | Vg2 | Avsluttet uten å bestå | 2022-06-20 |
+| 1002 | Vg1 | Avsluttet uten å bestå | 2021-06-18 |
+
+*Fordelen:* Kolonnen `hendelse_dato` gjelder entydig for målingen på *akkurat den raden*, og strukturen holder seg stabil selv om det kommer nye trinn eller koder i fremtiden[cite: 3]. Vi trenger kun én felles variabeldefinisjon for datoen (med rollen som hendelsestid / `EVENT_TIME`), og én for statusen koblet til Klass.
+
+## Skill mellom tilstandsdata og forløpsdata
+
+Det tredje tidy-prinsippet slår fast at *«hver type observasjonsenhet danner en tabell»*. I stedet for å tvinge alle historiske hendelser inn i én flat persontabell, bør dataene ofte splittes i to komplementære datasett:
+
+1. **Grunntabell / tilstandstabell (Enhet: Person / Elev):** Inneholder egenskaper som er stabile eller gjeldende per referanseperiode (f.eks. `elev_id`, `kjonn`, `fodselsar`, `bostedskommune`).
+2. **Forløps- / hendelsestabell (Enhet: Hendelse / Trinnforløp):** Inneholder hendelsene over tid (f.eks. `elev_id`, `trinn`, `status`, `start_dato`, `slutt_dato`)[cite: 3].
+
+Analytikere og forskere kan enkelt koble disse sammen via identifikator (`elev_id`), uten at grunntabellen eksploderer i bredden.
+
+## Hvorfor er ikke-tidy data problematisk for metadatasystemene?
+
+Når tabeller i stabile datatilstander ikke er «tidy», bryter automatiseringen sammen på fire punkter:
+
+1. **Eksplosjon av variabler i Vardef:** Når kodeverdier bakes inn i kolonnenavnet (f.eks. `dato_avsl_vg2_ub`), må statistikeren opprette en unik variabeldefinisjon i Vardef for hver eneste kombinasjon av trinn og utfall. Det gir mange nesten identiske oppskrifter i stedet for få gjenbrukbare kjernevariabler.
+2. **Klass-integrasjonen settes ut av spill:** Felles standarder og kodelister skal ligge som verdier i radene under en kolonne koblet til **Klass**. Når kodene hardkodes inn i kolonneoverskriftene, kan systemet verken validere verdiene maskinelt eller oversette kodene til bokmål, nynorsk og engelsk i SSB Dataportal.
+3. **Automatisert beriking i Datadoc feiler:** Datadoc skanner Parquet-filen og matcher kolonnenavnene mot definisjoner i Vardef for å arve metadata automatisk. Spesialtilpassede kolonner kan ikke gjenbrukes av andre team og gir mer manuelt dokumentasjonsarbeid.
+4. **Søk og formidling i SSB Dataportal blir dårligere:** Sluttbrukere, forskere og KI-løsninger som søker etter et begrep, finner en fragmentert mengde spesialvariabler i stedet for ett helhetlig begrep som kan filtreres på standardiserte dimensjoner.
+
+## Dokumentasjon av kategoriske variabler og beregningsregler
+
+* **Kategoriske variabler:** For kategoriske variabler (som `trinn` og `status`) skal gyldige koder og tekster være dokumentert i **Klass** (som offisiell klassifikasjon eller lokal kodeliste).
+* **Komplekse beregningsregler:** Hvis det ligger mye forretningslogikk bak *hvordan* en dato eller verdi beregnes (for eksempel vilkår for fravær, stryk eller avbrudd), skal dette dokumenteres som en **metode/beregningsregel** i Vardef – ikke bakes inn som et langt og spesifikt kolonnenavn.
+
+::: {.callout-tip}
+## Tidsdimensjon i «tidy» datasett
+* **Én periode per fil:** Temporalitet styres primært av filnavnet (f.eks. `_p2026-04`).
+* **Flere perioder i samme fil (samlefil):** Da skal du ha en egen intern tidskolonne i tabellen (f.eks. `statistikk_periode`) for å skille radene maskinelt.
+* **Forløpsdata:** Bruk egne hendelses- eller tidsperioder på radnivå (f.eks. `start_dato` / `slutt_dato` eller `hendelse_dato`).
+:::

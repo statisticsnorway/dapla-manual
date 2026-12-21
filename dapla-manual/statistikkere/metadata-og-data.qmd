@@ -1,0 +1,45 @@
+---
+title: Slik jobber vi med data og metadata
+date-modified: 2026-12-21
+lightbox: true
+---
+
+For at dataene i SSB skal være enkle å finne, forstå og gjenbruke – både for andre team, forskere, eksterne brukere og fremtidige KI-løsninger – følger vi seks enkle prinsipper. 
+
+Metadatasystemene våre (**Klass**, **Vardef** og **Datadoc**), dataplattformen (**Dapla**) og **SSB Dataportal** er ikke bare laget for å *støtte* denne måten å jobbe på; de er designet med en forutsetning om at vi følger disse prinsippene.
+
+## De seks prinsippene i praksis
+
+1. **Alt som har interesse utenfor eget team, er et dataprodukt.**  
+   Så snart data deles med andre enn teamet som produserer dem (andre team i SSB, forskere, oppdragsgivere eller microdata.no), regnes de som et *dataprodukt*. Offisiell statistikk som publiseres på ssb.no, er en egen underkategori kalt *statistikkprodukt*.
+
+2. **Alle dataprodukter følger de stabile datatilstandene.**  
+   Internt i produksjonsløpet står hvert team fritt til å strukturere data slik det passer best for beregninger og transformasjoner. Det er først når dataene lagres i en stabil datatilstand at de felles kravene til struktur og dokumentasjon gjelder.
+
+3. **Et dataprodukt består av ett eller flere ryddige («tidy») datasett i hver datatilstand.**  
+   Hvert datasett skal være «tidy» strukturert: én kolonne per variabel, én rad per observasjon (enhet eller hendelse), og én tabell per type observasjonsenhet. Kodeverdier skal ligge som verdier i radene – ikke bakt inn i kolonnenavnene.
+
+4. **Alle datasett i stabile datatilstander skal være dokumentert.**  
+   Dokumentasjon skjer både på *datasettnivå* og *variabelnivå*, og det finnes et felles minimum som gjelder for alle datasett. Mest mulig skal hentes automatisk fra filnavn, Parquet-filer og gjenbrukbare definisjoner i Vardef, slik at statistikerne slipper unødvendig dobbeltarbeid.
+
+5. **Kategoriske variabler dokumenteres i Klass**  
+   For kategoriske variabler skal gyldige koder og tekster være dokumentert i Klass (enten som en offisiell klassifikasjon eller en lokal kodeliste).
+
+6. **Vi dokumenterer dataprodukter og datasett – ikke enkeltfiler.**  
+   Vi skiller tydelig mellom *dataprodukt*, *datasett* og *filer*. Metadatasystemene våre er bygget for å dokumentere de logiske enhetene – dataproduktet og de «tidy» datasettene med sine variabler – ikke hver enkelt fysiske fil for seg.
+
+::: {.callout-tip}
+## Hvorfor forutsetter systemene disse prinsippene?
+Når vi følger prinsippene over, får vi automatisering i retur:
+
+* **Klass** kan validere kodene og oversette dem automatisk til bokmål, nynorsk og engelsk i SSB Dataportal.
+* **Vardef** fylles med gjenbrukbare kjernevariabler i stedet for hundrevis av spesialtilpassede engangskolonner.
+* **Datadoc** kan kjenne igjen kolonnene automatisk, arve definisjoner fra Vardef og høste tekniske nøkkeltall (som min/maks og antall rader) rett fra Parquet-filene.
+* **SSB Dataportal** og **data.norge.no** får en ryddig struktur som kan eksponeres etter nasjonale og europeiske standarder.
+:::
+
+## Videre lesning i denne delen
+* [Datatilstander og dataprodukter](./datatilstander.html) – Når gjelder reglene, og hva er forskjellen på dataprodukt, datasett og fil?
+* [Slik lager du «tidy» datasett](./tidy-data.html) – Konkrete regler og «før/etter»-eksempler for tabellstruktur.
+* [Lagring, mapper og filnavn](./navnestandard.html) – Teknisk oppslagsverk for bøtter, mappestruktur, filnavn og versjonering.
+* [Variabelnavn og kortnavn](./variabelnavn.html) – Hvordan navngi variabler for best mulig gjenbruk i Vardef og Datadoc.
