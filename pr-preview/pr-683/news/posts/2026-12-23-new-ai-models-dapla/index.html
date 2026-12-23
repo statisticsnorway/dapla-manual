@@ -49,6 +49,9 @@ ul.task-list li input[type="checkbox"] {
 <script src="../../../site_libs/bootstrap/bootstrap.min.js"></script>
 <link href="../../../site_libs/bootstrap/bootstrap-icons.css" rel="stylesheet">
 <link href="../../../site_libs/bootstrap/bootstrap-74d9bfdbf9d6040da7e9661648a30252.min.css" rel="stylesheet" append-hash="true" id="quarto-bootstrap" data-mode="light">
+<script src="../../../site_libs/quarto-contrib/glightbox/glightbox.min.js"></script>
+<link href="../../../site_libs/quarto-contrib/glightbox/glightbox.min.css" rel="stylesheet">
+<link href="../../../site_libs/quarto-contrib/glightbox/lightbox.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "location": "navbar",
   "copy-button": false,
@@ -288,9 +291,30 @@ background: #274247;
 <ul>
 <li><p><strong>Gemini Helium (standard):</strong> Bruk denne for alle enkle til moderate kodeendringer. Den har lavest kostnad og responstid.</p></li>
 <li><p><strong>Gemini 4 Neon:</strong> Bruk denne til mer komplekse oppgaver som krever planlegging og håndtering av større mengder kontekst. Den har høyere kostnad, men fortsatt lav responstid.</p></li>
-<li><p><strong>Gemini 4 Carbon:</strong> Den kraftigste modellen. Inkludert for å spesielt komplekse bruksområder, men anbefales ikke til daglig bruk på grunn av høy kostnad og responstid.</p></li>
+<li><p><strong>Gemini 4 Carbon:</strong> Den kraftigste modellen. Anbefales ikke til daglig bruk på grunn av høy kostnad og responstid, men kan benyttes til ekstra komplekse oppgaver der de andre modellene kommer til kort.</p></li>
 </ul>
 <p>For mer informasjon om når du bør velge de ulike modellene, se <a href="https://aistudio.google.com/docs/choosing-a-model#when-to-choose">When to choose a model</a>.</p>
+<p>Velge modell i OpenCode:</p>
+<div class="quarto-layout-panel" data-layout-ncol="2">
+<div class="quarto-layout-row">
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../images/opencode-choose-model.png" class="lightbox" data-gallery="opencode-modeller" title="Skriv “/models” og trykk Enter"><img src="../../../images/opencode-choose-model.png" class="img-fluid figure-img" alt="Valg av KI-modell i OpenCode"></a></p>
+<figcaption>Skriv “/models” og trykk Enter</figcaption>
+</figure>
+</div>
+</div>
+<div class="quarto-layout-cell" style="flex-basis: 50.0%;justify-content: flex-start;">
+<div class="quarto-figure quarto-figure-center">
+<figure class="figure">
+<p><a href="../../../images/opencode-models-dec-2026.png" class="lightbox" data-gallery="opencode-modeller" title="Velg blant tilgjengelige modeller"><img src="../../../images/opencode-models-dec-2026.png" class="img-fluid figure-img" alt="Tilgjengelige KI-modeller i OpenCode"></a></p>
+<figcaption>Velg blant tilgjengelige modeller</figcaption>
+</figure>
+</div>
+</div>
+</div>
+</div>
 
 
 
@@ -785,6 +809,38 @@ background: #274247;
     </div>
   </div>
 </footer>
+<script>var lightboxQuarto = GLightbox({"closeEffect":"zoom","descPosition":"bottom","loop":false,"openEffect":"zoom","selector":".lightbox"});
+(function() {
+  let previousOnload = window.onload;
+  window.onload = () => {
+    if (previousOnload) {
+      previousOnload();
+    }
+    lightboxQuarto.on('slide_before_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      const href = trigger.getAttribute('href');
+      if (href !== null) {
+        const imgEl = window.document.querySelector(`a[href="${href}"] img`);
+        if (imgEl !== null) {
+          const srcAttr = imgEl.getAttribute("src");
+          if (srcAttr && srcAttr.startsWith("data:")) {
+            slideConfig.href = srcAttr;
+          }
+        }
+      } 
+    });
+  
+    lightboxQuarto.on('slide_after_load', (data) => {
+      const { slideIndex, slideNode, slideConfig, player, trigger } = data;
+      if (window.Quarto?.typesetMath) {
+        window.Quarto.typesetMath(slideNode);
+      }
+    });
+  
+  };
+  
+})();
+          </script>
 
 
 
