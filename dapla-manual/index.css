@@ -32,12 +32,6 @@
   font-size: 2.5rem;
 }
 
-.hero-banner .hero-image {
-  position: absolute;
-  display: none;
-  height: auto;
-}
-
 .hero-banner .content-block {
   display: flex;
   flex-direction: row;
@@ -48,15 +42,17 @@
 }
 
 .hero-banner .content-block .hero-animation {
-  margin-left: 40px;
-  margin-top: 45px;
+  margin-left: 90px;
+  /* Leaves room for the absolutely positioned .sidebar-latest-news above the cube */
+  margin-top: 255px;
   width: 250px;
-  height: 455px;
+  height: 200px;
 }
 
 .face {
   width: 250px;
-  height: 450px;
+  /* Just tall enough for the logos: the opaque background must not reach the news box */
+  height: 130px;
   padding: 3%;
   background: rgb(227, 241, 230);
   border-color: rgb(227, 241, 230);
@@ -102,43 +98,10 @@
 
 .cube {
   width: 350px;
-  height: 455px;
+  height: 130px;
   position: relative;
   transform-style: preserve-3d;
   animation: turn 20s ease-in-out infinite;
-}
-
-@media (min-width: 1000px) {
-  .hero-banner .hero-image {
-    display: initial;
-    width: 270px;
-  }
-}
-
-@media (min-width: 1200px) {
-  .hero-banner .hero-image {
-    width: 340px;
-  }
-}
-
-@media (min-width: 1400px) {
-  .hero-banner .hero-image {
-    width: 440px;
-  }
-}
-
-.hero-banner .hero-image p {
-  margin-bottom: 0;
-}
-
-.hero-banner .hero-image-left {
-  left: 0;
-  bottom: 0;
-}
-
-.hero-banner .hero-image-right {
-  right: 0;
-  bottom: 0;
 }
 
 .hero-banner .content-block {
@@ -180,10 +143,6 @@
   margin-bottom: 1.3rem;
 }
 
-.hero-banner h4 {
-  margin-top: 0;
-}
-
 .hero-banner a[role="button"] {
   margin-right: 17px;
   margin-top: 0.6rem;
@@ -192,11 +151,6 @@
 
 .btn {
   background-color: #1a9d49;
-}
-
-.hero-banner #btn-guide {
-  background-color: #274247 !important;
-  border: none;
 }
 
 .hero-banner ul {
@@ -216,52 +170,6 @@
 
 .hello-quarto {
   padding-bottom: 1rem;
-}
-
-@media (min-width: 600px) {
-  .hello-quarto-banner {
-    display: inline-flex;
-    align-content: center;
-    justify-content: center;
-  }
-
-  .hello-quarto-banner h1 {
-    margin-right: 40px;
-  }
-}
-
-.hello-quarto-banner .nav-pills .nav-link.active,
-.nav-pills .show > .nav-link {
-  border: none;
-  border-bottom: 2px solid #39729e !important;
-  color: #39729e;
-  background-color: transparent;
-}
-
-.hello-quarto-banner .nav-pills button {
-  width: 125px;
-}
-
-.hello-quarto .tab-content {
-  border: none;
-  padding: 0;
-  color: rgb(84, 85, 85);
-}
-
-.hello-quarto .tab-content p {
-  font-size: 1.1em;
-  margin-bottom: 1.5em;
-}
-
-.hello-quarto div.sourceCode {
-  background-color: white;
-  border: 1px solid #dee2e6;
-}
-
-.hello-output {
-  background-color: white;
-  border: 1px solid #dee2e6;
-  max-height: 660px;
 }
 
 .features {
@@ -300,11 +208,6 @@
   padding-bottom: 2rem;
 }
 
-.get-started h3 {
-  margin-top: 1rem;
-  margin-bottom: 2rem;
-}
-
 nav.page-navigation {
   display: none;
 }
@@ -313,26 +216,19 @@ nav.page-navigation {
   border-top: none !important;
 }
 
-.nav-pills .nav-link.active,
-.nav-pills .show > .nav-link {
-  color: #fff;
-  background-color: #ff7518;
-}
-
 /* Styling for Siste Nyheter box */
 .sidebar-latest-news {
-  position: absolute;
-  right: 10px; 
-  top: 70px;
+  position: static;
   width: 240px;
-  /* height: 215px; */
+  max-width: 100%;
+  box-sizing: border-box;
   background-color: #f9f9f9;
-  padding: 20px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
   border-radius: 8px;
   box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
   font-family: sans-serif;
   color: #274247;
-  z-index: 2;
   text-align: left;
   font-size: 0.85em;
 }
@@ -351,11 +247,17 @@ nav.page-navigation {
   list-style: none;
   padding: 0;
   margin: 0;
+  font-size: 1em;
 }
 
 #latest-news-list li {
-  padding-bottom: 8px;
-  margin-bottom: 8px;
+  padding-bottom: 6px;
+  margin-bottom: 6px;
+}
+
+#latest-news-list li:last-child {
+  padding-bottom: 0;
+  margin-bottom: 0;
 }
 
 #latest-news-list a {
@@ -363,6 +265,17 @@ nav.page-navigation {
   color: #4b7272;
   font-weight: bold;
   font-size: 0.9em;
+  /* Cap titles at two lines so the box height stays predictable */
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+}
+
+.latest-news-loading {
+  color: #555;
+  font-style: italic;
 }
 
 #latest-news-list a:hover {
@@ -372,5 +285,15 @@ nav.page-navigation {
 #latest-news-list p {
   font-size: 0.8em;
   color: #555;
-  margin-top: 5px;
+  margin: 3px 0 0 0;
+}
+
+/* Matches the 1200px breakpoint where .content-block widens and the cube appears */
+@media (min-width: 1200px) {
+  .sidebar-latest-news {
+    position: absolute;
+    right: 10px;
+    top: 15px;
+    margin-bottom: 0;
+  }
 }
