@@ -1,0 +1,171 @@
+---
+title: "Lagring, mapper og filnavn"
+date-modified: 2026-12-21
+lightbox: true
+---
+
+Data i de stabile datatilstandene *inndata*, *klargjorte data*, *statistikk* og *utdata* skal lagres i Google Cloud Storage (GCS)-bøtter i **standardprosjektet** (som produktbøtta og delt-bøttene) og følge en fast navnestandard.
+
+Datatilstanden *kildedata* omfattes ikke av navnestandarden. Grunnen er at kildedata mottas av SSB i mange ulike former og strukturer og sjelden deles med andre team.
+
+## Mappestruktur
+
+### Obligatoriske mapper
+
+De to første mappenivåene i en lagringsbøtte skal alltid være:
+
+1. **Dataproduktets kortnavn** (eller statistikkproduktets kortnavn)
+2. **Datatilstand**
+
+For et team som heter `dapla-example` med statistikkproduktene `ledstill` og `sykefra`, samt dataproduktet `ameld_data`, ser strukturen i produktbøtta slik ut:
+
+```{.yaml filename="Obligatoriske mapper"}
+ssb-dapla-example-data-produkt-prod/
+├─ ledstill/
+│  ├── inndata/
+│  ├── klargjorte-data/
+│  ├── statistikk/
+│  └── utdata/
+├─ sykefra/
+│  ├── inndata/
+│  ├── klargjorte-data/
+│  ├── statistikk/
+│  └── utdata/
+└─ ameld_data/
+   ├── inndata/
+   ├── klargjorte-data/
+   ├── statistikk/
+   └── utdata/
+```
+
+### Valgfrie mapper
+
+Teamene kan opprette egendefinerte mapper under de to obligatoriske nivåene der det er behov:
+
+* **Undermapper per datatilstand** for å organisere dataene (for eksempel `on-prem/` og `dapla/`).
+* **Temporære data** i en `temp/`-mappe – anbefalt på første nivå etter bøttenavn, eller inne i en datatilstand (f.eks. `../inndata/temp/`).
+* **Oppdrag** i en egen `oppdrag/`-mappe på første nivå etter bøttenavn. Knytt gjerne dataene til et Websak-saksnummer i mappenavnet eller filnavnet.
+
+```{.yaml filename="Obligatoriske og egendefinerte mapper"}
+ssb-dapla-example-data-produkt-prod/
+├─ ledstill/
+│  ├── inndata/
+│  │   ├── on-prem/
+│  │   └── dapla/
+│  ├── klargjorte-data/
+│  │   ├── on-prem/
+│  │   └── dapla/
+│  ├── statistikk/
+│  │   ├── on-prem/
+│  │   └── dapla/
+│  └── utdata/
+│      ├── on-prem/
+│      └── dapla/
+├─ temp/
+└─ oppdrag/
+```
+
+## Filnavn
+
+Filnavn skal ha en fast struktur som inneholder **kort beskrivelse (datasettnavn)**, **periode**, **versjon** og **filtype**:
+
+`beskrivelse_p<periode>_v<versjon>.<filtype>`
+
+* Elementene skilles med understrek (`_`).
+* Periode prefikses alltid med `p` og versjon med `v`.
+* Tillatte tegn i fil- og mappenavn er **`a–z`**, **`A–Z`**, **`0–9`**, bindestrek (`-`) og understrek (`_`). Ikke bruk mellomrom eller `æ`, `ø`, `å` (erstatt med `ae`, `oe`, `aa`).
+
+| Element | Forklaring |
+| :--- | :--- |
+| **Kort beskrivelse** | Kort tekst som beskriver datasettets innhold, f.eks. `varehandel` eller `personinntekt`. Bruk bindestrek ved flere ord, f.eks. `grensehandel-imputert`. |
+| **Periode – f.o.m. dato** | Prefikses med `_p`, f.eks. `_p2022` eller `_p2022-01-01` (ISO-8601). |
+| **Periode – t.o.m. dato** | Brukes ved behov for datasett med flere perioder eller forløpsdata, f.eks. `_p2019_p2020`. |
+| **Versjon** | Prefikses med `_v`, f.eks. `_v1`, `_v2`, `_v3`. |
+| **Filtype** | Filendelse, f.eks. `.parquet`, `.json`, `.csv` eller `.xml`. |
+
+: Delene i et standardisert filnavn {#tbl-filename .striped}
+
+### Eksempler på gyldige filnavn
+
+| Tidsspenn | Eksempel på gyldig filnavn |
+| :--- | :--- |
+| Én årgang med data | `flygende-objekter_p2019_v1.parquet` |
+| To årganger med data | `ufo-observasjoner_p2019_p2020_v1.parquet` |
+| Fra 2019 til 2050 | `framskrevne-befolkningsendringer_p2019_p2050_v1.parquet` |
+| Fra 01.01.2022 til 31.12.2022 | `sykepenger_p2022-01-01_p2022-12-31_v1.parquet` |
+| Tverrsnittsdata per 01.10.2022 | `utdanningsnivaa_p2022-10-01_v1.parquet` |
+| Oktober–desember 2022 | `grensehandel-imputert_p2022-10_p2022-12_v1.parquet` |
+| Uke 1 / uke 15 | `omsetning_p2020-W01_v1.parquet` / `omsetning_p2020-W15_v1.parquet` |
+| Første kvartal i 2018 | `pensjon_p2018-Q1_v1.parquet` |
+| Første tertial i 2022 | `nybilreg_p2022-T1_v1.parquet` |
+| Første halvår i 2022 | `personinntekt_p2022-H1_v1.parquet` |
+| Kvartalene 1–4 i 2018 | `varehandel_p2018-Q1_p2018-Q4_v1.parquet` |
+| Dato og tidspunkt | `skjema_p2024-12-31T23-59-30.000_v1.parquet` |
+
+## Partisjonerte data
+
+For partisjonerte filer gjelder samme navnestandard, men **filtypen** flyttes ned i partisjonsmappene i stedet for å stå på hovedmappenavnet:
+
+```{.yaml filename="Mappestruktur for partisjonerte data"}
+ssb-dapla-example-data-produkt-prod/
+└─ ledstill/
+   └── inndata/
+       └── skjema_p2018_p2020_v1/
+           ├── aar=2018/
+           │   └── data.parquet
+           ├── aar=2019/
+           │   └── data.parquet
+           └── aar=2020/
+               └── data.parquet
+```
+
+## Versjonering av datasett
+
+**Versjonering er obligatorisk** på Dapla for å sikre uforanderlighet og etterprøvbarhet. Tidligere delte eller publiserte filer skal **aldri slettes eller overskrives** – enhver endring oppretter en ny versjon (`_v1`, `_v2`, `_v3`).
+
+Følgende hendelser krever ny versjon:
+
+* Reberegninger av data med nye metoder eller korrigeringer av verdier.
+* Observasjoner eller variabler legges til eller fjernes.
+* Oppdatert eller erstattet kodeverk.
+* Strukturendringer, som bytte av datatyper eller formater.
+
+*(Unntak: Temporære data i `temp/`-mapper trenger ikke versjoneres.)*
+
+::: {.callout-important}
+## Bruk alltid versjonsnummer i filnavnet
+Unngå å lagre uversjonerte kopier (som `filnavn.parquet` ved siden av `filnavn_v1.parquet`). Uversjonerte filer gjør det vanskelig å sikre reproduserbarhet og skaper rot i dokumentasjon og deling.
+:::
+
+### Versjon 0 (midlertidig)
+Hvis det er behov for å dele data som fortsatt er under innsamling eller pågående klargjøring, brukes `_v0`. Når dataene når en stabil tilstand, lagres en ny fil med `_v1` eller høyere.
+
+### Hjelpefunksjoner i Python og R
+
+::: {.panel-tabset}
+
+## Python
+
+```python
+from fagfunksjoner import next_version_path
+
+filsti = "gs://ssb-prod-team-personstatistikk-data-produkt-prod/befolkningsframskrivinger/klargjorte-data/framskrevne-befolkningsendringer_p2019_p2050_v1.parquet"
+ny_filsti = next_version_path(filsti)
+# Returnerer: '.../framskrevne-befolkningsendringer_p2019_p2050_v2.parquet'
+```
+
+`ssb-fagfunksjoner` tilbyr også `get_fileversions()`, `latest_version_number()` og `latest_version_path()`.
+
+## R
+
+```r
+library(fellesr)
+
+fil <- "/buckets/produkt/dapla-manual-examples/testdata_p2025-Q2_v1.parquet"
+ny_filsti <- lag_versjonert_filsti(fil, versjon = "ny")
+# Returnerer: '/buckets/produkt/dapla-manual-examples/testdata_p2025-Q2_v2.parquet'
+```
+
+`fellesr` tilbyr også `finn_versjon()` og `lag_versjonert_filsti(fil, versjon = "siste")`.
+
+:::
